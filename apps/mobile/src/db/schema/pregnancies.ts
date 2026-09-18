@@ -16,19 +16,33 @@ const nonFutureCalendarDateSchema = isoCalendarDateSchema.refine(
 
 export const babySexes = ["male", "female", "unknown"] as const;
 export const feedingTypes = ["breast_milk", "formula", "combination"] as const;
-export const babyOutcomes = [
+export const pregnancyOutcomes = [
   "live_birth",
   "miscarriage",
   "stillbirth",
 ] as const;
 
-export const babies = sqliteTable(
-  "babies",
+export const deliveryMethods = ["SVD", "AVD", "C-Section"] as const;
+export const tearDegrees = [1, 2, 3, 4] as const;
+
+const tearDegreeSchema = z.literal(tearDegrees);
+
+/**
+ * One pregnancy per row, including details for a single baby.
+ * Gravida and parity are to be derived by counting pregnancy records rather than stored on clients.
+ * Twins and other multiple births are not supported yet, but may be supported in future.
+ */
+export const pregnancies = sqliteTable(
+  "pregnancies",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     clientId: integer("client_id")
       .notNull()
       .references(() => clients.id),
+    estimatedDeliveryDate: text("estimated_delivery_date"),
+    actualDeliveryDate: text("actual_delivery_date"),
+    deliveryMethod: text("delivery_method", { enum: deliveryMethods }),
+    tearDegree: integer("tear_degree"),
     name: text("name"),
     sex: text("sex", { enum: babySexes }),
     eventDate: text("event_date"),
@@ -37,7 +51,7 @@ export const babies = sqliteTable(
     bloodType: text("blood_type", { enum: bloodTypes }),
     feedingType: text("feeding_type", { enum: feedingTypes }),
     riskFactors: text("risk_factors"),
-    outcome: text("outcome", { enum: babyOutcomes }),
+    outcome: text("outcome", { enum: pregnancyOutcomes }),
     createdAt: text("created_at")
       .notNull()
       .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
@@ -48,33 +62,47 @@ export const babies = sqliteTable(
   },
   (table) => [
     check(
-      "babies_sex_check",
+      "pregnancies_delivery_method_check",
+      sql`${table.deliveryMethod} IN (${sql.raw(joinSqlValues(deliveryMethods))})`,
+    ),
+    check(
+      "pregnancies_tear_degree_check",
+      sql`${table.tearDegree} IN (${sql.raw(joinSqlValues(tearDegrees))})`,
+    ),
+    check(
+      "pregnancies_sex_check",
       sql`${table.sex} IN (${sql.raw(joinSqlValues(babySexes))})`,
     ),
     check(
-      "babies_blood_type_check",
+      "pregnancies_blood_type_check",
       sql`${table.bloodType} IN (${sql.raw(joinSqlValues(bloodTypes))})`,
     ),
     check(
-      "babies_feeding_type_check",
+      "pregnancies_feeding_type_check",
       sql`${table.feedingType} IN (${sql.raw(joinSqlValues(feedingTypes))})`,
     ),
     check(
-      "babies_outcome_check",
-      sql`${table.outcome} IN (${sql.raw(joinSqlValues(babyOutcomes))})`,
+      "pregnancies_outcome_check",
+      sql`${table.outcome} IN (${sql.raw(joinSqlValues(pregnancyOutcomes))})`,
     ),
-    check("babies_birth_weight_check", sql`${table.birthWeightGrams} >= 0`),
     check(
-      "babies_gestational_age_check",
+      "pregnancies_birth_weight_check",
+      sql`${table.birthWeightGrams} >= 0`,
+    ),
+    check(
+      "pregnancies_gestational_age_check",
       sql`${table.gestationalAgeDays} >= 0`,
     ),
   ],
 );
 
-/** Validates a baby row after it crosses the SQLite read boundary. */
-export const babiesSchema = createSelectSchema(babies, {
+/** Validates a pregnancy row after it crosses the SQLite read boundary. */
+export const pregnanciesSchema = createSelectSchema(pregnancies, {
   id: z.int().positive(),
   clientId: z.int().positive(),
+  estimatedDeliveryDate: isoCalendarDateSchema.nullable(),
+  actualDeliveryDate: isoCalendarDateSchema.nullable(),
+  tearDegree: tearDegreeSchema.nullable(),
   eventDate: nonFutureCalendarDateSchema.nullable(),
   birthWeightGrams: z.int().nonnegative().nullable(),
   gestationalAgeDays: z.int().nonnegative().nullable(),
@@ -83,11 +111,11 @@ export const babiesSchema = createSelectSchema(babies, {
   deletedAt: isoTimestampSchema.nullable(),
 });
 
-export const babiesRelations = relations(babies, ({ one }) => ({
+export const pregnanciesRelations = relations(pregnancies, ({ one }) => ({
   client: one(clients, {
-    fields: [babies.clientId],
+    fields: [pregnancies.clientId],
     references: [clients.id],
   }),
 }));
 
-export type BabyRecord = z.infer<typeof babiesSchema>;
+export type PregnancyRecord = z.infer<typeof pregnanciesSchema>;

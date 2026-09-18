@@ -4,7 +4,7 @@ import { createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
 import { joinSqlValues } from "../utils";
-import { babies } from "./babies";
+import { pregnancies } from "./pregnancies";
 import { notes } from "./notes";
 import { isoCalendarDateSchema, isoTimestampSchema } from "./shared";
 
@@ -20,11 +20,8 @@ export const bloodTypes = [
 ] as const;
 export const rhStatuses = ["+", "-"] as const;
 export const gbsStatuses = ["+", "-"] as const;
-export const deliveryMethods = ["SVD", "AVD", "C-Section"] as const;
-export const tearDegrees = [1, 2, 3, 4] as const;
 export const activeStates = [0, 1] as const;
 
-const tearDegreeSchema = z.literal(tearDegrees);
 const activeStateSchema = z.literal(activeStates);
 
 export const clients = sqliteTable(
@@ -43,16 +40,9 @@ export const clients = sqliteTable(
     dateOfBirth: text("date_of_birth"),
     age: integer("age"),
 
-    estimatedDeliveryDate: text("estimated_delivery_date"),
-    actualDeliveryDate: text("actual_delivery_date"),
-    gravida: integer("gravida"),
-    parity: integer("parity"),
-
     bloodType: text("blood_type", { enum: bloodTypes }),
     rhStatus: text("rh_status", { enum: rhStatuses }),
     gbsStatus: text("gbs_status", { enum: gbsStatuses }),
-    deliveryMethod: text("delivery_method", { enum: deliveryMethods }),
-    tearDegree: integer("tear_degree"),
     riskFactors: text("risk_factors"),
 
     partnerName: text("partner_name"),
@@ -84,14 +74,6 @@ export const clients = sqliteTable(
       sql`${table.gbsStatus} IN (${sql.raw(joinSqlValues(gbsStatuses))})`,
     ),
     check(
-      "clients_delivery_method_check",
-      sql`${table.deliveryMethod} IN (${sql.raw(joinSqlValues(deliveryMethods))})`,
-    ),
-    check(
-      "clients_tear_degree_check",
-      sql`${table.tearDegree} IN (${sql.raw(joinSqlValues(tearDegrees))})`,
-    ),
-    check(
       "clients_partner_blood_type_check",
       sql`${table.partnerBloodType} IN (${sql.raw(joinSqlValues(bloodTypes))})`,
     ),
@@ -106,9 +88,6 @@ export const clients = sqliteTable(
 export const clientsSchema = createSelectSchema(clients, {
   id: z.int().positive(),
   dateOfBirth: isoCalendarDateSchema.nullable(),
-  estimatedDeliveryDate: isoCalendarDateSchema.nullable(),
-  actualDeliveryDate: isoCalendarDateSchema.nullable(),
-  tearDegree: tearDegreeSchema.nullable(),
   isActive: activeStateSchema,
   createdAt: isoTimestampSchema,
   updatedAt: isoTimestampSchema,
@@ -116,7 +95,7 @@ export const clientsSchema = createSelectSchema(clients, {
 });
 
 export const clientsRelations = relations(clients, ({ many }) => ({
-  babies: many(babies),
+  pregnancies: many(pregnancies),
   notes: many(notes),
 }));
 
