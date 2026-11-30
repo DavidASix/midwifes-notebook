@@ -114,6 +114,7 @@ function DetailSection({
 }
 
 type ClientInformationPageProps = {
+  onOpenPregnancies: () => void;
   client: ClientRecord;
   width: number;
   onCareStatusChange: (isInCare: boolean) => void;
@@ -124,6 +125,7 @@ type ClientInformationPageProps = {
 function ClientInformationPage({
   client,
   width,
+  onOpenPregnancies,
   onCareStatusChange,
   isCareStatusPending,
 }: ClientInformationPageProps) {
@@ -187,6 +189,7 @@ function ClientInformationPage({
             label: "Gravida & parity",
             value: (
               <PregnancyCountsDisplay
+                onOpenPregnancies={onOpenPregnancies}
                 gravida={client.gravida}
                 parity={client.parity}
               />
@@ -376,6 +379,7 @@ export function ClientDetailContent({
                 if (item === "client") {
                   return (
                     <ClientInformationPage
+                      onOpenPregnancies={() => selectTab("pregnancies")}
                       client={client}
                       isCareStatusPending={isCareStatusPending}
                       onCareStatusChange={onCareStatusChange}

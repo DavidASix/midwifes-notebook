@@ -6,7 +6,11 @@ import {
   getClientDetailTabForOffset,
 } from "@/components/ClientDetailContent";
 import { missingClientValue, type ClientRecord } from "@/lib/client-detail";
-import { fireEvent, renderWithTheme, screen } from "@/test-utils";
+import { act, fireEvent, renderWithTheme, screen } from "@/test-utils";
+
+jest.mock("expo-router", () => ({
+  useNavigation: () => ({ isFocused: () => true }),
+}));
 
 jest.mock("@/lib/toast", () => ({ showInfoToast: jest.fn() }));
 
@@ -89,7 +93,12 @@ describe("ClientDetailContent", () => {
     expect(jest.requireMock("@/lib/toast").showInfoToast).toHaveBeenCalledWith(
       expect.any(String),
       expect.stringMatching(/pregnancies/i),
+      expect.any(Function),
     );
+    act(() => jest.requireMock("@/lib/toast").showInfoToast.mock.lastCall[2]());
+    expect(
+      screen.getByRole("tab", { name: "Pregnancies", selected: true }),
+    ).toBeTruthy();
     expect(screen.getByText("Previous postpartum hemorrhage")).toBeTruthy();
     expect(screen.getByText("Prenatal")).toBeTruthy();
     expect(screen.getAllByText(missingClientValue).length).toBeGreaterThan(0);
