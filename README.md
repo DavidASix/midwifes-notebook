@@ -15,7 +15,9 @@ Do you have a great idea for a new feature? Reach out [by clicking here](mailto:
 
 Thanks for reading, keep up the great Midwifery!
 
-## Overview
+## Midwife Assist 3.1 background
+
+The following describes the earlier app. For the current monorepo, see the [architecture](documentation/TECHSPEC.md) and [mobile product specification](documentation/MOBILE_APP.md).
 
 In late 2021 my then fiancée (now wife) officially began her career as a midwife. Something that she quickly came to realize is that there is a large gap in the market when it comes to Android mobile apps for midwives. There were some solutions on iPhone, but none available for her Pixel.
 While I'm sure it wasn't her intention (or perhaps it was) that set me down the path of creating Midwife Assist, an app for Midwives.

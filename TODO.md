@@ -1,4 +1,6 @@
-# TODO List
+# Midwife Assist 3.x backlog
+
+Historical feedback on the earlier app. Current mobile plans are in the [roadmap](documentation/MOBILE_ROADMAP.md).
 
 ## Version 3.1
 ### Brenda's Suggestions
