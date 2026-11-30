@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Pressable } from "react-native";
 
-import { ClientBabiesPage } from "@/components/ClientBabiesPage";
-import type { BabyRecord } from "@/db/schema";
-import { markBabyRecordsChanged } from "@/lib/baby-record";
+import { ClientPregnanciesPage } from "@/components/ClientPregnanciesPage";
+import type { PregnancyRecord } from "@/db/schema";
+import { markPregnancyRecordsChanged } from "@/lib/pregnancy-record";
 import { act, fireEvent, renderWithTheme, screen, waitFor } from "@/test-utils";
 
 jest.mock("@gorhom/bottom-sheet", () =>
@@ -44,13 +44,13 @@ const FocusContext = jest.requireMock("expo-router")
   .FocusContext as React.Context<boolean>;
 
 /** Simulates detail-tab selection and route focus without unmounting the page. */
-function BabiesPageHarness({ initiallyActive = true }) {
+function PregnanciesPageHarness({ initiallyActive = true }) {
   const [active, setActive] = useState(initiallyActive);
   const [focused, setFocused] = useState(true);
   return (
     <>
       <Pressable
-        accessibilityLabel="Toggle babies tab"
+        accessibilityLabel="Toggle pregnancies tab"
         onPress={() => setActive((current) => !current)}
       />
       <Pressable
@@ -58,16 +58,22 @@ function BabiesPageHarness({ initiallyActive = true }) {
         onPress={() => setFocused((current) => !current)}
       />
       <FocusContext.Provider value={focused}>
-        <ClientBabiesPage active={active} clientId={3} width={320} />
+        <ClientPregnanciesPage active={active} clientId={3} width={320} />
       </FocusContext.Provider>
     </>
   );
 }
 
-function makeBaby(overrides: Partial<BabyRecord> = {}): BabyRecord {
+function makePregnancy(
+  overrides: Partial<PregnancyRecord> = {},
+): PregnancyRecord {
   return {
     id: 8,
     clientId: 3,
+    estimatedDeliveryDate: null,
+    actualDeliveryDate: null,
+    deliveryMethod: null,
+    tearDegree: null,
     name: "Robin",
     sex: "unknown",
     eventDate: "2026-09-15",
@@ -84,25 +90,25 @@ function makeBaby(overrides: Partial<BabyRecord> = {}): BabyRecord {
   };
 }
 
-describe("ClientBabiesPage", () => {
+describe("ClientPregnanciesPage", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockOrderBy.mockResolvedValue([]);
   });
 
   it("loads only when active and opens client-scoped creation", async () => {
-    renderWithTheme(<BabiesPageHarness initiallyActive={false} />);
+    renderWithTheme(<PregnanciesPageHarness initiallyActive={false} />);
     expect(mockOrderBy).not.toHaveBeenCalled();
 
-    fireEvent.press(screen.getByLabelText("Toggle babies tab"));
-    expect(await screen.findByText("No baby records yet")).toBeTruthy();
-    fireEvent.press(screen.getByText("Add baby"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/clients/3/babies/new");
+    fireEvent.press(screen.getByLabelText("Toggle pregnancies tab"));
+    expect(await screen.findByText("No pregnancy records yet")).toBeTruthy();
+    fireEvent.press(screen.getByText("Add pregnancy"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/clients/3/pregnancies/new");
   });
 
   it("renders rich optional details and opens the selected record", async () => {
-    mockOrderBy.mockResolvedValue([makeBaby()]);
-    renderWithTheme(<ClientBabiesPage active clientId={3} width={320} />);
+    mockOrderBy.mockResolvedValue([makePregnancy()]);
+    renderWithTheme(<ClientPregnanciesPage active clientId={3} width={320} />);
 
     expect(await screen.findByText("Robin")).toBeTruthy();
     expect(screen.getByText("Live birth")).toBeTruthy();
@@ -113,12 +119,12 @@ describe("ClientBabiesPage", () => {
     expect(screen.getByText("Combination")).toBeTruthy();
     expect(screen.getByText(/Monitor bilirubin/).props.numberOfLines).toBe(3);
     fireEvent.press(screen.getByLabelText("Open Robin"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/clients/3/babies/8");
+    expect(mockRouter.push).toHaveBeenCalledWith("/clients/3/pregnancies/8");
   });
 
   it("uses a neutral fallback for a blank record", async () => {
     mockOrderBy.mockResolvedValue([
-      makeBaby({
+      makePregnancy({
         name: null,
         sex: null,
         eventDate: null,
@@ -130,8 +136,8 @@ describe("ClientBabiesPage", () => {
         outcome: null,
       }),
     ]);
-    renderWithTheme(<ClientBabiesPage active clientId={3} width={320} />);
-    expect(await screen.findByText("Baby record")).toBeTruthy();
+    renderWithTheme(<ClientPregnanciesPage active clientId={3} width={320} />);
+    expect(await screen.findByText("Pregnancy record")).toBeTruthy();
     expect(screen.getByText("Not specified")).toBeTruthy();
     expect(screen.queryByText("Age")).toBeNull();
   });
@@ -141,30 +147,32 @@ describe("ClientBabiesPage", () => {
       .mockResolvedValueOnce([{ id: 8 }])
       .mockRejectedValueOnce(new Error("database unavailable"))
       .mockResolvedValueOnce([]);
-    renderWithTheme(<ClientBabiesPage active clientId={3} width={320} />);
-    expect(await screen.findByText("Couldn’t load baby records")).toBeTruthy();
+    renderWithTheme(<ClientPregnanciesPage active clientId={3} width={320} />);
+    expect(
+      await screen.findByText("Couldn’t load pregnancy records"),
+    ).toBeTruthy();
 
     fireEvent.press(screen.getByText("Retry"));
     await waitFor(() => expect(mockOrderBy).toHaveBeenCalledTimes(2));
     fireEvent.press(await screen.findByText("Retry"));
-    expect(await screen.findByText("No baby records yet")).toBeTruthy();
+    expect(await screen.findByText("No pregnancy records yet")).toBeTruthy();
   });
 
   it("reuses loaded records when swiping away and back", async () => {
-    renderWithTheme(<BabiesPageHarness />);
-    expect(await screen.findByText("No baby records yet")).toBeTruthy();
+    renderWithTheme(<PregnanciesPageHarness />);
+    expect(await screen.findByText("No pregnancy records yet")).toBeTruthy();
     expect(mockOrderBy).toHaveBeenCalledTimes(1);
 
-    fireEvent.press(screen.getByLabelText("Toggle babies tab"));
-    fireEvent.press(screen.getByLabelText("Toggle babies tab"));
+    fireEvent.press(screen.getByLabelText("Toggle pregnancies tab"));
+    fireEvent.press(screen.getByLabelText("Toggle pregnancies tab"));
 
     await waitFor(() => expect(mockOrderBy).toHaveBeenCalledTimes(1));
   });
 
-  it("refreshes on focus after a successful baby mutation", async () => {
-    renderWithTheme(<ClientBabiesPage active clientId={3} width={320} />);
-    expect(await screen.findByText("No baby records yet")).toBeTruthy();
-    markBabyRecordsChanged(3);
+  it("refreshes on focus after a successful pregnancy mutation", async () => {
+    renderWithTheme(<ClientPregnanciesPage active clientId={3} width={320} />);
+    expect(await screen.findByText("No pregnancy records yet")).toBeTruthy();
+    markPregnancyRecordsChanged(3);
     const focusCallback = mockUseFocusEffect.mock.calls.at(-1)?.[0];
 
     act(() => {
@@ -175,20 +183,20 @@ describe("ClientBabiesPage", () => {
   });
 
   it.each([false, true])(
-    "restarts an interrupted initial load on return (saved baby: %s)",
-    async (savedBaby) => {
-      let resolveInitial!: (rows: BabyRecord[]) => void;
+    "restarts an interrupted initial load on return (saved pregnancy: %s)",
+    async (savedPregnancy) => {
+      let resolveInitial!: (rows: PregnancyRecord[]) => void;
       mockOrderBy.mockReturnValueOnce(
-        new Promise<BabyRecord[]>((resolve) => {
+        new Promise<PregnancyRecord[]>((resolve) => {
           resolveInitial = resolve;
         }),
       );
-      renderWithTheme(<BabiesPageHarness />);
-      expect(screen.getByText("Loading baby records…")).toBeTruthy();
-      fireEvent.press(screen.getByText("Add baby"));
+      renderWithTheme(<PregnanciesPageHarness />);
+      expect(screen.getByText("Loading pregnancy records…")).toBeTruthy();
+      fireEvent.press(screen.getByText("Add pregnancy"));
       fireEvent.press(screen.getByLabelText("Toggle route focus"));
-      if (savedBaby) markBabyRecordsChanged(3);
-      mockOrderBy.mockResolvedValue([makeBaby()]);
+      if (savedPregnancy) markPregnancyRecordsChanged(3);
+      mockOrderBy.mockResolvedValue([makePregnancy()]);
       fireEvent.press(screen.getByLabelText("Toggle route focus"));
 
       expect(await screen.findByText("Robin")).toBeTruthy();

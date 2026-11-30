@@ -154,23 +154,33 @@ describe("NewClientScreen", () => {
     expect(mockValues).not.toHaveBeenCalled();
   });
 
-  it("uses generic toast guidance for non-name validation errors", () => {
+  it("blocks an invalid age and allows saving after correction", async () => {
     renderWithTheme(<NewClientScreen />);
     enterRequiredNames();
-    fireEvent.press(screen.getByLabelText("Expand Clinical section"));
-    fireEvent.changeText(screen.getByLabelText("Gravida"), "1");
-    fireEvent.changeText(screen.getByLabelText("Parity"), "2");
+    fireEvent.changeText(
+      screen.getByLabelText("Age, if birth date is unknown"),
+      "0",
+    );
 
     fireEvent.press(screen.getByText("Add client"));
 
-    expect(mockShowErrorToast).toHaveBeenCalledWith(
-      "Review highlighted fields",
-      "Correct the highlighted fields and try again.",
-    );
-    expect(
-      screen.getByText("Parity cannot be greater than gravida."),
-    ).toBeTruthy();
+    expect(mockShowErrorToast).toHaveBeenCalledTimes(1);
     expect(mockValues).not.toHaveBeenCalled();
+    expect(
+      screen.getByLabelText("Age, if birth date is unknown").props.value,
+    ).toBe("0");
+
+    fireEvent.changeText(
+      screen.getByLabelText("Age, if birth date is unknown"),
+      "32",
+    );
+    fireEvent.press(screen.getByText("Add client"));
+
+    await waitFor(() =>
+      expect(mockValues).toHaveBeenCalledWith(
+        expect.objectContaining({ age: 32 }),
+      ),
+    );
   });
 
   it("disables native dismissal and confirms dirty navigation attempts", () => {
@@ -233,7 +243,9 @@ describe("NewClientScreen", () => {
 
     fireEvent.press(screen.getByLabelText("Expand Clinical section"));
 
-    expect(screen.getByText("Estimated delivery date")).toBeTruthy();
+    expect(screen.queryByText("Estimated delivery date")).toBeNull();
+    expect(screen.queryByLabelText("Gravida")).toBeNull();
+    expect(screen.queryByLabelText("Parity")).toBeNull();
     expect(screen.getByText("Blood type")).toBeTruthy();
     expect(screen.getByLabelText("Collapse Clinical section")).toBeTruthy();
   });

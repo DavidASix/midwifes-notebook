@@ -103,15 +103,9 @@ function makeClient(overrides: Partial<ClientRecord> = {}): ClientRecord {
     primaryPhone: "555-0100",
     dateOfBirth: null,
     age: 32,
-    estimatedDeliveryDate: "2026-11-02",
-    actualDeliveryDate: null,
-    gravida: 2,
-    parity: 1,
     bloodType: "O+",
     rhStatus: "+",
     gbsStatus: null,
-    deliveryMethod: null,
-    tearDegree: null,
     riskFactors: null,
     partnerName: null,
     partnerRelationship: null,
@@ -208,7 +202,9 @@ describe("EditClientScreen", () => {
     expect(mockNavigation.dispatch).not.toHaveBeenCalled();
     expect(mockRouter.back).not.toHaveBeenCalled();
     expect(screen.getByLabelText("First name").props.editable).toBe(false);
-    expect(screen.getByLabelText("Gravida").props.editable).toBe(false);
+    expect(
+      screen.getByLabelText("Age, if birth date is unknown").props.editable,
+    ).toBe(false);
     expect(
       screen.getByLabelText("Date of birth: Not set").props.accessibilityState,
     ).toEqual(expect.objectContaining({ disabled: true }));

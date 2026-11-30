@@ -2,6 +2,8 @@ import React from "react";
 import { Alert } from "react-native";
 
 import ClientDetailScreen from "../../../app/(app)/clients/[id]";
+import { pregnanciesSchema } from "@/db/schema";
+import { createPregnancySeedData } from "../../../scripts/seed/pregnancies";
 import type { ClientRecord } from "@/lib/client-detail";
 import { act, fireEvent, renderWithTheme, screen, waitFor } from "@/test-utils";
 
@@ -54,6 +56,7 @@ jest.mock("expo-router", () => {
 jest.mock("@/db", () => {
   const limit = jest.fn();
   const where = jest.fn(() => ({ limit }));
+  const pregnancyWhere = jest.fn().mockResolvedValue([]);
   const from = jest.fn(() => ({ where }));
   const returning = jest.fn();
   const updateWhere = jest.fn(() => ({ returning }));
@@ -66,6 +69,7 @@ jest.mock("@/db", () => {
     __esModule: true,
     db,
     from,
+    pregnancyWhere,
     getDb: () => db,
     limit,
     returning,
@@ -111,8 +115,8 @@ function makeClient(overrides: Partial<ClientRecord> = {}): ClientRecord {
     age: null,
     estimatedDeliveryDate: null,
     actualDeliveryDate: null,
-    gravida: null,
-    parity: null,
+    gravida: 0,
+    parity: 0,
     bloodType: null,
     rhStatus: null,
     gbsStatus: null,
@@ -137,11 +141,48 @@ describe("ClientDetailScreen data lifecycle", () => {
     mockRouteId = "1";
     mockLimit.mockResolvedValue([makeClient()]);
     mockWhere.mockReturnValue({ limit: mockLimit });
-    mockFrom.mockReturnValue({ where: mockWhere });
+    mockDatabaseModule.pregnancyWhere.mockResolvedValue([]);
+    mockFrom.mockImplementation((table) => ({
+      where:
+        table === jest.requireActual("@/db/schema").pregnancies
+          ? mockDatabaseModule.pregnancyWhere
+          : mockWhere,
+    }));
     mockDb.select.mockReturnValue({ from: mockFrom });
     mockReturning.mockImplementation(async () => [
       { ...makeClient(), ...mockSet.mock.calls.at(-1)?.[0] },
     ]);
+  });
+
+  it("loads delivery summaries from pregnancies and preserves them after a care-status change", async () => {
+    const records = createPregnancySeedData([10, 11, 12, 1])
+      .filter((row) => row.clientId === 1)
+      .map((row, index) => pregnanciesSchema.parse({ ...row, id: index + 1 }));
+    mockDatabaseModule.pregnancyWhere.mockResolvedValue(records);
+    mockLimit.mockResolvedValueOnce([makeClient({ isActive: 0 })]);
+    renderWithTheme(<ClientDetailScreen />);
+    await screen.findByText("Eleanor Rigby");
+    fireEvent(screen.getByTestId("client-detail-pager"), "layout", {
+      nativeEvent: { layout: { width: 320, height: 600, x: 0, y: 0 } },
+    });
+    expect(screen.getByText("G3 P2")).toBeTruthy();
+    expect(screen.getByText("2026-06-02")).toBeTruthy();
+    fireEvent(screen.getByLabelText("Client is in care"), "valueChange", true);
+    expect(await screen.findByText("Postpartum")).toBeTruthy();
+    expect(screen.getByText("G3 P2")).toBeTruthy();
+  });
+
+  it("shows a recoverable error for malformed pregnancy rows instead of a partial client summary", async () => {
+    mockDatabaseModule.pregnancyWhere.mockResolvedValue([{ id: 1 }]);
+    renderWithTheme(<ClientDetailScreen />);
+    const retry = await screen.findByRole("button", { name: "Retry" });
+    expect(screen.queryByText("Eleanor Rigby")).toBeNull();
+
+    mockDatabaseModule.pregnancyWhere.mockResolvedValueOnce([]);
+    fireEvent.press(retry);
+
+    expect(await screen.findByText("Eleanor Rigby")).toBeTruthy();
+    expect(mockDatabaseModule.pregnancyWhere).toHaveBeenCalledTimes(2);
   });
 
   it("rejects coercible record IDs without querying or stranding the user", async () => {

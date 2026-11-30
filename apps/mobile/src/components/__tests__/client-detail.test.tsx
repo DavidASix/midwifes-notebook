@@ -17,12 +17,13 @@ jest.mock("@/components/ClientNotesPage", () => {
   };
 });
 
-jest.mock("@/components/ClientBabiesPage", () => {
+jest.mock("@/components/ClientPregnanciesPage", () => {
   const ReactForMock = jest.requireActual<typeof import("react")>("react");
   const { Text } =
     jest.requireActual<typeof import("react-native")>("react-native");
   return {
-    ClientBabiesPage: () => ReactForMock.createElement(Text, null, "Babies"),
+    ClientPregnanciesPage: () =>
+      ReactForMock.createElement(Text, null, "Pregnancies"),
   };
 });
 
@@ -98,8 +99,8 @@ describe("ClientDetailContent", () => {
         dateOfBirth: null,
         age: null,
         estimatedDeliveryDate: null,
-        gravida: null,
-        parity: null,
+        gravida: 0,
+        parity: 0,
         bloodType: null,
         rhStatus: null,
         gbsStatus: null,
@@ -118,18 +119,18 @@ describe("ClientDetailContent", () => {
   it("keeps tab selection synchronized for taps and completed swipes", () => {
     renderMeasuredDetail();
     const clientTab = screen.getByRole("tab", { name: "Client" });
-    const babiesTab = screen.getByRole("tab", { name: "Babies" });
+    const pregnanciesTab = screen.getByRole("tab", { name: "Pregnancies" });
     const notesTab = screen.getByRole("tab", { name: "Notes" });
 
     expect(clientTab.props.accessibilityState.selected).toBe(true);
-    fireEvent.press(babiesTab);
-    expect(babiesTab.props.accessibilityState.selected).toBe(true);
+    fireEvent.press(pregnanciesTab);
+    expect(pregnanciesTab.props.accessibilityState.selected).toBe(true);
 
     fireEvent(screen.getByTestId("client-detail-pages"), "momentumScrollEnd", {
       nativeEvent: { contentOffset: { x: 640, y: 0 } },
     });
     expect(notesTab.props.accessibilityState.selected).toBe(true);
-    expect(screen.getAllByText("Babies").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("Pregnancies").length).toBeGreaterThan(1);
     expect(screen.getAllByText("Notes").length).toBeGreaterThan(1);
   });
 });
@@ -137,7 +138,7 @@ describe("ClientDetailContent", () => {
 describe("client detail navigation decisions", () => {
   it("maps pager offsets to the closest bounded tab", () => {
     expect(getClientDetailTabForOffset(-100, 320)).toBe("client");
-    expect(getClientDetailTabForOffset(170, 320)).toBe("babies");
+    expect(getClientDetailTabForOffset(170, 320)).toBe("pregnancies");
     expect(getClientDetailTabForOffset(640, 320)).toBe("notes");
     expect(getClientDetailTabForOffset(2_000, 320)).toBe("notes");
     expect(getClientDetailTabForOffset(640, 0)).toBe("client");
@@ -145,14 +146,20 @@ describe("client detail navigation decisions", () => {
 
   it("moves one bounded page for deliberate swipes without stealing small drags", () => {
     expect(getClientDetailTabAfterSwipe("client", -90, 0.1, 320)).toBe(
-      "babies",
+      "pregnancies",
     );
-    expect(getClientDetailTabAfterSwipe("babies", -20, -0.5, 320)).toBe(
+    expect(getClientDetailTabAfterSwipe("pregnancies", -20, -0.5, 320)).toBe(
       "notes",
     );
     expect(getClientDetailTabAfterSwipe("notes", -100, -1, 320)).toBe("notes");
-    expect(getClientDetailTabAfterSwipe("babies", 90, 0.1, 320)).toBe("client");
-    expect(getClientDetailTabAfterSwipe("babies", 20, 0.1, 320)).toBe("babies");
-    expect(getClientDetailTabAfterSwipe("babies", 90, 1, 0)).toBe("babies");
+    expect(getClientDetailTabAfterSwipe("pregnancies", 90, 0.1, 320)).toBe(
+      "client",
+    );
+    expect(getClientDetailTabAfterSwipe("pregnancies", 20, 0.1, 320)).toBe(
+      "pregnancies",
+    );
+    expect(getClientDetailTabAfterSwipe("pregnancies", 90, 1, 0)).toBe(
+      "pregnancies",
+    );
   });
 });

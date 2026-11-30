@@ -1,9 +1,9 @@
 import React from "react";
 import { Alert } from "react-native";
 
-import EditBabyScreen from "../../../app/(app)/clients/[id]/babies/[babyId]";
-import type { BabyRecord } from "@/db/schema";
-import { buildBabyUpdate } from "@/lib/baby-form";
+import EditPregnancyScreen from "../../../app/(app)/clients/[id]/pregnancies/[pregnancyId]";
+import type { PregnancyRecord } from "@/db/schema";
+import { buildPregnancyUpdate } from "@/lib/pregnancy-form";
 import { act, fireEvent, renderWithTheme, screen, waitFor } from "@/test-utils";
 
 jest.mock("react-native-keyboard-controller", () =>
@@ -24,7 +24,7 @@ jest.mock("expo-router", () => {
     Stack: MockStack,
     navigation,
     router: { back: jest.fn() },
-    useLocalSearchParams: () => ({ id: "3", babyId: "8" }),
+    useLocalSearchParams: () => ({ id: "3", pregnancyId: "8" }),
     useNavigation: () => navigation,
   };
 });
@@ -48,9 +48,9 @@ jest.mock("@/lib/toast", () => ({
   showSuccessToast: jest.fn(),
 }));
 
-jest.mock("@/lib/baby-record", () => ({
-  ...jest.requireActual("@/lib/baby-record"),
-  markBabyRecordsChanged: jest.fn(),
+jest.mock("@/lib/pregnancy-record", () => ({
+  ...jest.requireActual("@/lib/pregnancy-record"),
+  markPregnancyRecordsChanged: jest.fn(),
 }));
 
 const mockDatabase = jest.requireMock("@/db");
@@ -64,13 +64,20 @@ const mockNavigation = jest.requireMock("expo-router").navigation as {
   addListener: jest.Mock;
   dispatch: jest.Mock;
 };
-const mockMarkBabyRecordsChanged = jest.requireMock("@/lib/baby-record")
-  .markBabyRecordsChanged as jest.Mock;
+const mockMarkPregnancyRecordsChanged = jest.requireMock(
+  "@/lib/pregnancy-record",
+).markPregnancyRecordsChanged as jest.Mock;
 
-function makeBaby(overrides: Partial<BabyRecord> = {}): BabyRecord {
+function makePregnancy(
+  overrides: Partial<PregnancyRecord> = {},
+): PregnancyRecord {
   return {
     id: 8,
     clientId: 3,
+    estimatedDeliveryDate: null,
+    actualDeliveryDate: null,
+    deliveryMethod: null,
+    tearDegree: null,
     name: "Robin",
     sex: "unknown",
     eventDate: "2026-09-15",
@@ -87,19 +94,19 @@ function makeBaby(overrides: Partial<BabyRecord> = {}): BabyRecord {
   };
 }
 
-describe("EditBabyScreen", () => {
+describe("EditPregnancyScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockLimit.mockResolvedValue([makeBaby()]);
+    mockLimit.mockResolvedValue([makePregnancy()]);
     mockReturning.mockImplementation(async () => [
-      makeBaby(mockSet.mock.calls.at(-1)?.[0]),
+      makePregnancy(mockSet.mock.calls.at(-1)?.[0]),
     ]);
   });
 
   afterEach(() => jest.restoreAllMocks());
 
   it("loads and saves edits to the client-owned active record", async () => {
-    renderWithTheme(<EditBabyScreen />);
+    renderWithTheme(<EditPregnancyScreen />);
     expect(await screen.findByDisplayValue("Robin")).toBeTruthy();
     fireEvent.changeText(screen.getByLabelText("Name"), "Rowan");
     fireEvent.press(screen.getByText("Save record"));
@@ -112,7 +119,7 @@ describe("EditBabyScreen", () => {
         }),
       ),
     );
-    expect(mockMarkBabyRecordsChanged).toHaveBeenCalledWith(3);
+    expect(mockMarkPregnancyRecordsChanged).toHaveBeenCalledWith(3);
     expect(mockRouter.back).toHaveBeenCalled();
   });
 
@@ -122,7 +129,7 @@ describe("EditBabyScreen", () => {
   ])(
     "clears stored weight after clearing %s then %s",
     async (first, second) => {
-      renderWithTheme(<EditBabyScreen />);
+      renderWithTheme(<EditPregnancyScreen />);
       await screen.findByDisplayValue("Robin");
       fireEvent.press(screen.getByText("lb / oz"));
       fireEvent.changeText(screen.getByLabelText(first), "");
@@ -140,18 +147,18 @@ describe("EditBabyScreen", () => {
 
   it("shows a missing state when the scoped record is unavailable", async () => {
     mockLimit.mockResolvedValue([]);
-    renderWithTheme(<EditBabyScreen />);
-    expect(await screen.findByText("Baby record not found")).toBeTruthy();
+    renderWithTheme(<EditPregnancyScreen />);
+    expect(await screen.findByText("Pregnancy record not found")).toBeTruthy();
   });
 
   it("shows imperial weight validation errors and saves after correction", async () => {
-    renderWithTheme(<EditBabyScreen />);
+    renderWithTheme(<EditPregnancyScreen />);
     await screen.findByDisplayValue("Robin");
     fireEvent.press(screen.getByText("lb / oz"));
     fireEvent.changeText(screen.getByLabelText("Pounds"), "-1");
     fireEvent.press(screen.getByText("Save record"));
 
-    const validation = buildBabyUpdate({ birthWeightGrams: -1 });
+    const validation = buildPregnancyUpdate({ birthWeightGrams: -1 });
     if (validation.success) throw new Error("Expected invalid weight");
     const error = validation.errors.birthWeightGrams!;
     expect(screen.getByText(error)).toBeTruthy();
@@ -169,21 +176,21 @@ describe("EditBabyScreen", () => {
 
   it("archives with matching deletion and update timestamps after confirmation", async () => {
     const alertSpy = jest.spyOn(Alert, "alert").mockImplementation();
-    renderWithTheme(<EditBabyScreen />);
-    expect(await screen.findByText("Delete Baby Record")).toBeTruthy();
+    renderWithTheme(<EditPregnancyScreen />);
+    expect(await screen.findByText("Delete Pregnancy Record")).toBeTruthy();
     fireEvent.press(screen.getByText("Delete"));
     const buttons = alertSpy.mock.calls.at(-1)?.[2];
     await act(async () => buttons?.[1].onPress?.());
 
     const update = mockSet.mock.calls.at(-1)?.[0];
     expect(update.deletedAt).toBe(update.updatedAt);
-    expect(mockMarkBabyRecordsChanged).toHaveBeenCalledWith(3);
+    expect(mockMarkPregnancyRecordsChanged).toHaveBeenCalledWith(3);
     expect(mockRouter.back).toHaveBeenCalled();
   });
 
   it("blocks dirty navigation until discard is confirmed", async () => {
     const alertSpy = jest.spyOn(Alert, "alert").mockImplementation();
-    renderWithTheme(<EditBabyScreen />);
+    renderWithTheme(<EditPregnancyScreen />);
     await screen.findByDisplayValue("Robin");
     fireEvent.changeText(screen.getByLabelText("Name"), "Rowan");
     const beforeRemove = mockNavigation.addListener.mock.calls

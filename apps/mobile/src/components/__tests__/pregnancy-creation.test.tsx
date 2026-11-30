@@ -1,8 +1,8 @@
 import React from "react";
 import { Alert } from "react-native";
 
-import NewBabyScreen from "../../../app/(app)/clients/[id]/babies/new";
-import type { BabyRecord, ClientRecord } from "@/db/schema";
+import NewPregnancyScreen from "../../../app/(app)/clients/[id]/pregnancies/new";
+import type { PregnancyRecord, ClientRecord } from "@/db/schema";
 import { act, fireEvent, renderWithTheme, screen, waitFor } from "@/test-utils";
 
 jest.mock("react-native-keyboard-controller", () =>
@@ -46,9 +46,9 @@ jest.mock("@/lib/toast", () => ({
   showSuccessToast: jest.fn(),
 }));
 
-jest.mock("@/lib/baby-record", () => ({
-  ...jest.requireActual("@/lib/baby-record"),
-  markBabyRecordsChanged: jest.fn(),
+jest.mock("@/lib/pregnancy-record", () => ({
+  ...jest.requireActual("@/lib/pregnancy-record"),
+  markPregnancyRecordsChanged: jest.fn(),
 }));
 
 const mockDatabase = jest.requireMock("@/db");
@@ -64,8 +64,9 @@ const mockNavigation = jest.requireMock("expo-router").navigation as {
 };
 const mockShowErrorToast = jest.requireMock("@/lib/toast")
   .showErrorToast as jest.Mock;
-const mockMarkBabyRecordsChanged = jest.requireMock("@/lib/baby-record")
-  .markBabyRecordsChanged as jest.Mock;
+const mockMarkPregnancyRecordsChanged = jest.requireMock(
+  "@/lib/pregnancy-record",
+).markPregnancyRecordsChanged as jest.Mock;
 
 function makeClient(): ClientRecord {
   return {
@@ -78,15 +79,9 @@ function makeClient(): ClientRecord {
     primaryPhone: null,
     dateOfBirth: null,
     age: null,
-    estimatedDeliveryDate: null,
-    actualDeliveryDate: null,
-    gravida: null,
-    parity: null,
     bloodType: null,
     rhStatus: null,
     gbsStatus: null,
-    deliveryMethod: null,
-    tearDegree: null,
     riskFactors: null,
     partnerName: null,
     partnerRelationship: null,
@@ -99,10 +94,16 @@ function makeClient(): ClientRecord {
   };
 }
 
-function makeBaby(overrides: Partial<BabyRecord> = {}): BabyRecord {
+function makePregnancy(
+  overrides: Partial<PregnancyRecord> = {},
+): PregnancyRecord {
   return {
     id: 8,
     clientId: 3,
+    estimatedDeliveryDate: null,
+    actualDeliveryDate: null,
+    deliveryMethod: null,
+    tearDegree: null,
     name: null,
     sex: null,
     eventDate: null,
@@ -119,26 +120,30 @@ function makeBaby(overrides: Partial<BabyRecord> = {}): BabyRecord {
   };
 }
 
-describe("NewBabyScreen", () => {
+describe("NewPregnancyScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLimit.mockResolvedValue([makeClient()]);
     mockReturning.mockImplementation(async () => [
-      makeBaby(mockValues.mock.calls.at(-1)?.[0]),
+      makePregnancy(mockValues.mock.calls.at(-1)?.[0]),
     ]);
   });
 
   afterEach(() => jest.restoreAllMocks());
 
   it("allows a completely blank record after confirming the active client", async () => {
-    renderWithTheme(<NewBabyScreen />);
+    renderWithTheme(<NewPregnancyScreen />);
     expect(screen.queryByText(/All details are optional/)).toBeNull();
-    expect(screen.getByText("Record details")).toBeTruthy();
+    expect(screen.getByText("Baby details")).toBeTruthy();
     fireEvent.press(screen.getByText("Save record"));
 
     await waitFor(() =>
       expect(mockValues).toHaveBeenCalledWith({
         clientId: 3,
+        estimatedDeliveryDate: null,
+        actualDeliveryDate: null,
+        deliveryMethod: null,
+        tearDegree: null,
         name: null,
         sex: null,
         outcome: null,
@@ -150,13 +155,13 @@ describe("NewBabyScreen", () => {
         riskFactors: null,
       }),
     );
-    expect(mockMarkBabyRecordsChanged).toHaveBeenCalledWith(3);
+    expect(mockMarkPregnancyRecordsChanged).toHaveBeenCalledWith(3);
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 
   it("rejects creation when the client is missing or archived", async () => {
     mockLimit.mockResolvedValue([]);
-    renderWithTheme(<NewBabyScreen />);
+    renderWithTheme(<NewPregnancyScreen />);
     fireEvent.press(screen.getByText("Save record"));
 
     await waitFor(() => expect(mockShowErrorToast).toHaveBeenCalled());
@@ -166,7 +171,7 @@ describe("NewBabyScreen", () => {
 
   it("retains entries after persistence failure", async () => {
     mockReturning.mockRejectedValue(new Error("database unavailable"));
-    renderWithTheme(<NewBabyScreen />);
+    renderWithTheme(<NewPregnancyScreen />);
     fireEvent.changeText(screen.getByLabelText("Name"), " Robin ");
     fireEvent.press(screen.getByText("Save record"));
 
@@ -177,7 +182,7 @@ describe("NewBabyScreen", () => {
 
   it("blocks dirty navigation until discard is confirmed", () => {
     const alertSpy = jest.spyOn(Alert, "alert").mockImplementation();
-    renderWithTheme(<NewBabyScreen />);
+    renderWithTheme(<NewPregnancyScreen />);
     fireEvent.changeText(screen.getByLabelText("Name"), "Robin");
     const beforeRemove = mockNavigation.addListener.mock.calls
       .filter(([name]: [string]) => name === "beforeRemove")
