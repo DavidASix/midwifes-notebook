@@ -10,27 +10,37 @@ import { FormDecimalField } from "@/components/ui/FormDecimalField";
 import { FormIntegerField } from "@/components/ui/FormIntegerField";
 import { FormTextField } from "@/components/ui/FormTextField";
 import { Text } from "@/components/ui/Text";
-import { babyOutcomes, babySexes, bloodTypes, feedingTypes } from "@/db/schema";
-import { type BabyFormErrors, type BabyFormValues } from "@/lib/baby-form";
+import {
+  pregnancyOutcomes,
+  babySexes,
+  bloodTypes,
+  feedingTypes,
+  deliveryMethods,
+  tearDegrees,
+} from "@/db/schema";
+import {
+  type PregnancyFormErrors,
+  type PregnancyFormValues,
+} from "@/lib/pregnancy-form";
 import { gramsToPoundsOunces, poundsOuncesToGrams } from "@/lib/weight";
 import {
-  babyOutcomeLabels,
+  pregnancyOutcomeLabels,
   feedingTypeLabels,
   getEventDateLabel,
-} from "@/lib/baby-record";
+} from "@/lib/pregnancy-record";
 import { makeStyles } from "@/lib/make-styles";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize, useFormBottomPadding } from "@/lib/themes";
 
-type BabyFormProps = {
+type PregnancyFormProps = {
   mode: "create" | "edit";
-  values: BabyFormValues;
-  errors: BabyFormErrors;
+  values: PregnancyFormValues;
+  errors: PregnancyFormErrors;
   isSubmitting: boolean;
   isArchiving?: boolean;
-  onChange: <K extends keyof BabyFormValues>(
+  onChange: <K extends keyof PregnancyFormValues>(
     field: K,
-    value: BabyFormValues[K],
+    value: PregnancyFormValues[K],
   ) => void;
   onSubmit: () => void;
   onCancel: () => void;
@@ -57,8 +67,8 @@ function FormSection({
   );
 }
 
-/** Renders the shared create/edit baby-record form with fixed actions. */
-export function BabyForm({
+/** Renders the shared create/edit pregnancy-record form with fixed actions. */
+export function PregnancyForm({
   mode,
   values,
   errors,
@@ -68,7 +78,7 @@ export function BabyForm({
   onSubmit,
   onCancel,
   onArchive,
-}: BabyFormProps) {
+}: PregnancyFormProps) {
   // Hooks
   const styles = useStyles();
   const theme = useTheme();
@@ -117,7 +127,41 @@ export function BabyForm({
         keyboardShouldPersistTaps="handled"
         style={styles.container}
       >
-        <FormSection title="Record details">
+        <FormSection title="Pregnancy details">
+          <FormDateField
+            disabled={isPending}
+            error={errors.estimatedDeliveryDate}
+            label="Estimated delivery date"
+            onChange={(value) => onChange("estimatedDeliveryDate", value)}
+            value={values.estimatedDeliveryDate}
+          />
+          <FormDateField
+            disabled={isPending}
+            error={errors.actualDeliveryDate}
+            label="Actual delivery date"
+            maximumDate={new Date()}
+            onChange={(value) => onChange("actualDeliveryDate", value)}
+            value={values.actualDeliveryDate}
+          />
+          <FormChoiceGroup
+            disabled={isPending}
+            error={errors.deliveryMethod}
+            label="Delivery method"
+            onChange={(value) => onChange("deliveryMethod", value)}
+            value={values.deliveryMethod}
+            values={deliveryMethods}
+          />
+          <FormChoiceGroup
+            disabled={isPending}
+            error={errors.tearDegree}
+            label="Tear degree"
+            getLabel={(value) => `${value} degree`}
+            onChange={(value) => onChange("tearDegree", value)}
+            value={values.tearDegree}
+            values={tearDegrees}
+          />
+        </FormSection>
+        <FormSection title="Baby details">
           <FormTextField
             disabled={isPending}
             error={errors.name}
@@ -129,11 +173,11 @@ export function BabyForm({
           <FormChoiceGroup
             disabled={isPending}
             error={errors.outcome}
-            getLabel={(value) => babyOutcomeLabels[value]}
+            getLabel={(value) => pregnancyOutcomeLabels[value]}
             label="Outcome"
             onChange={(value) => onChange("outcome", value)}
             value={values.outcome}
-            values={babyOutcomes}
+            values={pregnancyOutcomes}
           />
           <FormDateField
             disabled={isPending}
@@ -160,7 +204,7 @@ export function BabyForm({
           />
         </FormSection>
 
-        <FormSection title="Pregnancy details">
+        <FormSection title="Birth details">
           <View style={styles.modeRow}>
             <Button
               disabled={isPending}
@@ -266,7 +310,7 @@ export function BabyForm({
         {mode === "edit" && onArchive && (
           <View style={styles.archiveSection}>
             <View style={styles.archiveCopy}>
-              <Text style={styles.archiveTitle}>Delete Baby Record</Text>
+              <Text style={styles.archiveTitle}>Delete Pregnancy Record</Text>
               <Text style={styles.archiveDescription}>
                 This record will be hidden but remain stored locally.
               </Text>

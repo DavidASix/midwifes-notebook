@@ -2,7 +2,7 @@ import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { ChevronRight, ShieldPlus, UsersRound } from "lucide-react-native";
 
-import { clients } from "@/db/schema";
+import type { ClientWithPregnancySummary } from "@/lib/client-pregnancies";
 import { deriveClientStatus, getClientDateSummary } from "@/lib/client-list";
 import { makeStyles } from "@/lib/make-styles";
 import { useTheme } from "@/lib/theme-context";
@@ -16,30 +16,18 @@ const statusLabels = {
   "out-of-care": "Out of Care",
 } as const;
 
-const missingClinicalDetailsFallback = "No clinical details recorded";
-
 export function ClientListItem({
   client,
 }: {
-  client: typeof clients.$inferSelect;
+  client: ClientWithPregnancySummary;
 }) {
   const styles = useStyles();
   const theme = useTheme();
   const status = deriveClientStatus(client);
   const { dateLabel, postpartumLabel } = getClientDateSummary(client);
-  const gravidaParity =
-    client.gravida != null || client.parity != null
-      ? `G${client.gravida ?? "—"}P${client.parity ?? "—"}`
-      : null;
+  const gravidaParity = `G${client.gravida}P${client.parity}`;
   const hasDateLine = Boolean(dateLabel || postpartumLabel);
-  const hasMetadata = Boolean(
-    client.gbsStatus || gravidaParity || client.bloodType,
-  );
-  const showsMissingClinicalDetailsFallback = !hasDateLine && !hasMetadata;
-  const supportingLines =
-    Number(hasDateLine) +
-    Number(hasMetadata) +
-    Number(showsMissingClinicalDetailsFallback);
+  const supportingLines = 1 + Number(hasDateLine);
 
   return (
     <Pressable
@@ -76,38 +64,26 @@ export function ClientListItem({
           </Text>
         )}
 
-        {hasMetadata && (
-          <View style={styles.metadata}>
-            {client.gbsStatus && (
-              <View style={styles.metadataItem}>
-                <ShieldPlus
-                  color={
-                    client.gbsStatus === "+"
-                      ? theme.destructive
-                      : theme.secondary
-                  }
-                  size={16}
-                />
-                <Text style={styles.metadataText}>GBS{client.gbsStatus}</Text>
-              </View>
-            )}
-            {gravidaParity && (
-              <View style={styles.metadataItem}>
-                <UsersRound color={theme.mutedForeground} size={16} />
-                <Text style={styles.metadataText}>{gravidaParity}</Text>
-              </View>
-            )}
-            {client.bloodType && (
-              <Text style={styles.metadataText}>{client.bloodType}</Text>
-            )}
+        <View style={styles.metadata}>
+          {client.gbsStatus && (
+            <View style={styles.metadataItem}>
+              <ShieldPlus
+                color={
+                  client.gbsStatus === "+" ? theme.destructive : theme.secondary
+                }
+                size={16}
+              />
+              <Text style={styles.metadataText}>GBS{client.gbsStatus}</Text>
+            </View>
+          )}
+          <View style={styles.metadataItem}>
+            <UsersRound color={theme.mutedForeground} size={16} />
+            <Text style={styles.metadataText}>{gravidaParity}</Text>
           </View>
-        )}
-
-        {showsMissingClinicalDetailsFallback && (
-          <Text numberOfLines={1} style={styles.fallbackMetadataText}>
-            {missingClinicalDetailsFallback}
-          </Text>
-        )}
+          {client.bloodType && (
+            <Text style={styles.metadataText}>{client.bloodType}</Text>
+          )}
+        </View>
       </View>
 
       <ChevronRight color={theme.mutedForeground} size={22} />
@@ -173,11 +149,6 @@ const useStyles = makeStyles((theme) => {
     metadataText: {
       color: theme.mutedForeground,
       fontSize: fontSize.sm,
-    },
-    fallbackMetadataText: {
-      color: theme.mutedForeground,
-      fontSize: fontSize.sm,
-      fontStyle: "italic" as const,
     },
     badge: {
       borderRadius: radius["4xl"],

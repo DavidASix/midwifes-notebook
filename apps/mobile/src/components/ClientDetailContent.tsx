@@ -15,17 +15,16 @@ import {
   formatClientStatus,
   formatClinicalSign,
   getClientFullName,
-  missingClientValue,
   type ClientRecord,
 } from "@/lib/client-detail";
 import { makeStyles } from "@/lib/make-styles";
 import { fontFamilies, fontSize } from "@/lib/themes";
 
 import { Text } from "@/components/ui/Text";
-import { ClientBabiesPage } from "@/components/ClientBabiesPage";
+import { ClientPregnanciesPage } from "@/components/ClientPregnanciesPage";
 import { ClientNotesPage } from "@/components/ClientNotesPage";
 
-const clientDetailTabs = ["client", "babies", "notes"] as const;
+const clientDetailTabs = ["client", "pregnancies", "notes"] as const;
 
 type ClientDetailTab = (typeof clientDetailTabs)[number];
 
@@ -67,7 +66,7 @@ export function getClientDetailTabAfterSwipe(
 
 const tabLabels: Record<ClientDetailTab, string> = {
   client: "Client",
-  babies: "Babies",
+  pregnancies: "Pregnancies",
   notes: "Notes",
 };
 
@@ -122,10 +121,7 @@ function ClientInformationPage({
   isCareStatusPending,
 }: ClientInformationPageProps) {
   const styles = useStyles();
-  const gravidaParity =
-    client.gravida == null && client.parity == null
-      ? undefined
-      : `G${client.gravida ?? missingClientValue} P${client.parity ?? missingClientValue}`;
+  const gravidaParity = `G${client.gravida} P${client.parity}`;
 
   return (
     <BottomSheetScrollView
@@ -183,7 +179,7 @@ function ClientInformationPage({
           { label: "GBS status", value: formatClinicalSign(client.gbsStatus) },
           {
             label: "Gravida & parity",
-            value: formatClientDetailValue(gravidaParity),
+            value: gravidaParity,
           },
           {
             label: "Delivery method",
@@ -386,8 +382,8 @@ export function ClientDetailContent({
                   );
                 }
                 return (
-                  <ClientBabiesPage
-                    active={selectedTab === "babies"}
+                  <ClientPregnanciesPage
+                    active={selectedTab === "pregnancies"}
                     clientId={client.id}
                     width={pageWidth}
                   />

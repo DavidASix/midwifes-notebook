@@ -8,23 +8,28 @@ import {
   useNavigation,
 } from "expo-router";
 
-import { BabyForm } from "@/components/BabyForm";
+import { PregnancyForm } from "@/components/PregnancyForm";
 import { StateView } from "@/components/ui/StateView";
 import { getDb } from "@/db";
-import { babies, babiesSchema, clients, clientsSchema } from "@/db/schema";
 import {
-  buildBabyInsert,
-  initialBabyFormValues,
-  type BabyFormErrors,
-  type BabyFormValues,
-} from "@/lib/baby-form";
+  pregnancies,
+  pregnanciesSchema,
+  clients,
+  clientsSchema,
+} from "@/db/schema";
+import {
+  buildPregnancyInsert,
+  initialPregnancyFormValues,
+  type PregnancyFormErrors,
+  type PregnancyFormValues,
+} from "@/lib/pregnancy-form";
 import { makeStyles } from "@/lib/make-styles";
-import { markBabyRecordsChanged } from "@/lib/baby-record";
+import { markPregnancyRecordsChanged } from "@/lib/pregnancy-record";
 import { parsePositiveIntegerRouteParam } from "@/lib/route-params";
 import { showErrorToast, showSuccessToast } from "@/lib/toast";
 
-/** Creates a baby record for one active client while protecting form content. */
-export default function NewBabyScreen() {
+/** Creates a pregnancy record for one active client while protecting form content. */
+export default function NewPregnancyScreen() {
   // Hooks
   const db = getDb();
   const styles = useStyles();
@@ -42,13 +47,15 @@ export default function NewBabyScreen() {
     useRef<Parameters<typeof navigation.dispatch>[0]>(null);
 
   // Component state
-  const [values, setValues] = useState<BabyFormValues>(initialBabyFormValues);
-  const [errors, setErrors] = useState<BabyFormErrors>({});
+  const [values, setValues] = useState<PregnancyFormValues>(
+    initialPregnancyFormValues,
+  );
+  const [errors, setErrors] = useState<PregnancyFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Derived state
   const isDirty = useMemo(
-    () => JSON.stringify(values) !== JSON.stringify(initialBabyFormValues),
+    () => JSON.stringify(values) !== JSON.stringify(initialPregnancyFormValues),
     [values],
   );
 
@@ -61,7 +68,7 @@ export default function NewBabyScreen() {
       pendingNavigationAction.current = null;
     };
     Alert.alert(
-      "Discard this baby record?",
+      "Discard this pregnancy record?",
       "Your changes have not been saved.",
       [
         { text: "Keep editing", style: "cancel", onPress: closeConfirmation },
@@ -105,9 +112,9 @@ export default function NewBabyScreen() {
   );
 
   /** Updates an editable field and clears its previous validation error while mutations are idle. */
-  function changeValue<K extends keyof BabyFormValues>(
+  function changeValue<K extends keyof PregnancyFormValues>(
     field: K,
-    value: BabyFormValues[K],
+    value: PregnancyFormValues[K],
   ) {
     if (mutationPending.current) return;
     setValues((current) => ({ ...current, [field]: value }));
@@ -117,11 +124,11 @@ export default function NewBabyScreen() {
   /** Validates and persists the draft, retaining entered values after a failed save. */
   async function submit() {
     if (clientId == null || mutationPending.current) return;
-    const result = buildBabyInsert(clientId, values);
+    const result = buildPregnancyInsert(clientId, values);
     if (!result.success) {
       setErrors(result.errors);
       showErrorToast(
-        "Check baby record",
+        "Check pregnancy record",
         "Correct the highlighted details and try again.",
       );
       return;
@@ -139,17 +146,17 @@ export default function NewBabyScreen() {
       if (!clientsSchema.safeParse(clientRows[0]).success) {
         throw new Error("Client is unavailable");
       }
-      const rows = await db.insert(babies).values(result.data).returning();
-      if (!babiesSchema.safeParse(rows[0]).success) {
-        throw new Error("Baby insert returned no valid record");
+      const rows = await db.insert(pregnancies).values(result.data).returning();
+      if (!pregnanciesSchema.safeParse(rows[0]).success) {
+        throw new Error("Pregnancy insert returned no valid record");
       }
       leavingAllowed.current = true;
-      markBabyRecordsChanged(clientId);
-      showSuccessToast("Baby record added", "The record was saved.");
+      markPregnancyRecordsChanged(clientId);
+      showSuccessToast("Pregnancy record added", "The record was saved.");
       router.back();
     } catch {
       showErrorToast(
-        "Couldn’t save baby record",
+        "Couldn’t save pregnancy record",
         "Your entries are still here. Please try again.",
       );
       mutationPending.current = false;
@@ -162,7 +169,7 @@ export default function NewBabyScreen() {
       <Stack.Screen
         options={{
           gestureEnabled: !isDirty && !isSubmitting,
-          title: "New baby record",
+          title: "New pregnancy record",
         }}
       />
       {clientId == null ? (
@@ -173,7 +180,7 @@ export default function NewBabyScreen() {
           title="Invalid client"
         />
       ) : (
-        <BabyForm
+        <PregnancyForm
           errors={errors}
           isSubmitting={isSubmitting}
           mode="create"

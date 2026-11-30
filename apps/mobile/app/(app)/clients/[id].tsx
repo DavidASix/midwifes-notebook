@@ -9,7 +9,12 @@ import { Button } from "@/components/ui/Button";
 import { SlideUpScreen } from "@/components/ui/SlideUpScreen";
 import { Text } from "@/components/ui/Text";
 import { getDb } from "@/db";
-import { clientsSchema, clients } from "@/db/schema";
+import {
+  clientsSchema,
+  clients,
+  pregnancies,
+  pregnanciesSchema,
+} from "@/db/schema";
 import { useSlideUpScreen } from "@/hooks/useSlideUpScreen";
 import { getClientFullName, type ClientRecord } from "@/lib/client-detail";
 import { makeStyles } from "@/lib/make-styles";
@@ -17,6 +22,8 @@ import { parsePositiveIntegerRouteParam } from "@/lib/route-params";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize } from "@/lib/themes";
 import { showErrorToast, showSuccessToast } from "@/lib/toast";
+
+import { withPregnancySummary } from "@/lib/client-pregnancies";
 
 type ClientLoadState =
   | { status: "loading" }
@@ -64,9 +71,32 @@ export default function ClientDetailScreen() {
       }
 
       const parsedClient = clientsSchema.safeParse(result[0]);
+      if (!parsedClient.success) {
+        setLoadState({ status: "error" });
+        return;
+      }
+      const pregnancyRows = await db
+        .select()
+        .from(pregnancies)
+        .where(
+          and(
+            eq(pregnancies.clientId, clientId),
+            isNull(pregnancies.deletedAt),
+          ),
+        );
+      const parsedPregnancies = pregnanciesSchema
+        .array()
+        .safeParse(pregnancyRows);
+      if (version !== requestVersion.current) return;
       setLoadState(
-        parsedClient.success
-          ? { status: "loaded", client: parsedClient.data }
+        parsedPregnancies.success
+          ? {
+              status: "loaded",
+              client: withPregnancySummary(
+                parsedClient.data,
+                parsedPregnancies.data,
+              ),
+            }
           : { status: "error" },
       );
     } catch {
@@ -105,7 +135,14 @@ export default function ClientDetailScreen() {
           .returning();
         const parsedClient = clientsSchema.safeParse(rows[0]);
         if (!parsedClient.success) throw new Error("Client update failed");
-        setLoadState({ status: "loaded", client: parsedClient.data });
+        setLoadState((current) =>
+          current.status === "loaded"
+            ? {
+                ...current,
+                client: { ...current.client, ...parsedClient.data },
+              }
+            : current,
+        );
         showSuccessToast(
           isInCare ? "Client returned to care" : "Client moved out of care",
         );

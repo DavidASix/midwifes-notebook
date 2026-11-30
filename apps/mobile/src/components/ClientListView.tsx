@@ -1,6 +1,6 @@
 import { SectionList, View } from "react-native";
 
-import { clients } from "@/db/schema";
+import type { ClientWithPregnancySummary } from "@/lib/client-pregnancies";
 import {
   type ClientListSection,
   shouldShowClientSectionHeaders,
@@ -16,7 +16,7 @@ export function ClientListView({
   emptyMessage,
   width,
 }: {
-  sections: ClientListSection<typeof clients.$inferSelect>[];
+  sections: ClientListSection<ClientWithPregnancySummary>[];
   emptyMessage: string;
   width: number;
 }) {

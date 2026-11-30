@@ -13,11 +13,10 @@ import { isNull } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import {
-  babies,
-  babiesSchema,
+  pregnancies,
+  pregnanciesSchema,
   clients,
   clientsSchema,
-  type ClientRecord,
 } from "@/db/schema";
 import {
   clientStatusFilters,
@@ -35,6 +34,11 @@ import { ClientListView } from "@/components/ClientListView";
 import { ClientStatusFilters } from "@/components/ClientStatusFilters";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+
+import {
+  withPregnancySummary,
+  type ClientWithPregnancySummary as ClientRecord,
+} from "@/lib/client-pregnancies";
 
 const clientListSchema = clientsSchema.array();
 
@@ -74,7 +78,7 @@ export default function ClientsScreen() {
   const styles = useStyles();
   const pagerRef = useRef<FlatList<ClientView>>(null);
   const [data, setData] = useState<ClientRecord[]>([]);
-  const [babyNamesByClient, setBabyNamesByClient] = useState<
+  const [pregnancyNamesByClient, setPregnancyNamesByClient] = useState<
     Map<number, string[]>
   >(new Map());
   const [hasLoadError, setHasLoadError] = useState(false);
@@ -92,28 +96,34 @@ export default function ClientsScreen() {
 
   const fetchClients = useCallback(async () => {
     try {
-      const [clientRows, babyRows] = await Promise.all([
+      const [clientRows, pregnancyRows] = await Promise.all([
         db.select().from(clients).where(isNull(clients.deletedAt)),
-        db.select().from(babies).where(isNull(babies.deletedAt)),
+        db.select().from(pregnancies).where(isNull(pregnancies.deletedAt)),
       ]);
       const clientResult = clientListSchema.safeParse(clientRows);
-      const babyResult = babiesSchema.array().safeParse(babyRows);
-      if (!clientResult.success || !babyResult.success) {
+      const pregnancyResult = pregnanciesSchema
+        .array()
+        .safeParse(pregnancyRows);
+      if (!clientResult.success || !pregnancyResult.success) {
         setHasLoadError(true);
         return;
       }
 
       const groupedNames = new Map<number, string[]>();
-      for (const baby of babyResult.data) {
-        const name = baby.name?.trim();
+      for (const pregnancy of pregnancyResult.data) {
+        const name = pregnancy.name?.trim();
         if (!name) continue;
-        groupedNames.set(baby.clientId, [
-          ...(groupedNames.get(baby.clientId) ?? []),
+        groupedNames.set(pregnancy.clientId, [
+          ...(groupedNames.get(pregnancy.clientId) ?? []),
           name,
         ]);
       }
-      setData(clientResult.data);
-      setBabyNamesByClient(groupedNames);
+      setData(
+        clientResult.data.map((client) =>
+          withPregnancySummary(client, pregnancyResult.data),
+        ),
+      );
+      setPregnancyNamesByClient(groupedNames);
       setHasLoadError(false);
     } catch {
       setHasLoadError(true);
@@ -136,12 +146,12 @@ export default function ClientsScreen() {
               client,
               query,
               filter,
-              babyNamesByClient.get(client.id),
+              pregnancyNamesByClient.get(client.id),
             ),
           ),
         ),
       })),
-    [babyNamesByClient, data, query],
+    [pregnancyNamesByClient, data, query],
   );
 
   function selectStatusFilter(filter: ClientStatusFilter) {

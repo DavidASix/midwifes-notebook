@@ -9,26 +9,30 @@ import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getDb } from "@/db";
-import { babies, babiesSchema, type BabyRecord } from "@/db/schema";
 import {
-  babyOutcomeLabels,
+  pregnancies,
+  pregnanciesSchema,
+  type PregnancyRecord,
+} from "@/db/schema";
+import {
+  pregnancyOutcomeLabels,
   feedingTypeLabels,
   formatGestationalAge,
   getBabyAgeInDays,
-  getBabyRecordsRevision,
+  getPregnancyRecordsRevision,
   getEventDateLabel,
-} from "@/lib/baby-record";
+} from "@/lib/pregnancy-record";
 import { makeStyles } from "@/lib/make-styles";
 import { formatTimestamp } from "@/lib/dates";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize } from "@/lib/themes";
 
-type BabiesLoadState =
+type PregnanciesLoadState =
   | { status: "loading" }
-  | { status: "loaded"; babies: BabyRecord[] }
+  | { status: "loaded"; pregnancies: PregnancyRecord[] }
   | { status: "error" };
 
-/** Pairs a clinical label with its value in the baby record grid. */
+/** Pairs a clinical label with its value in the pregnancy record grid. */
 function Detail({ label, value }: { label: string; value: string }) {
   const styles = useStyles();
   return (
@@ -39,8 +43,8 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Loads and displays one client's active baby records inside Client Detail. */
-export function ClientBabiesPage({
+/** Loads and displays one client's active pregnancy records inside Client Detail. */
+export function ClientPregnanciesPage({
   active,
   clientId,
   width,
@@ -58,29 +62,34 @@ export function ClientBabiesPage({
   const lastRequestedRevision = useRef<number | null>(null);
 
   // Component state
-  const [loadState, setLoadState] = useState<BabiesLoadState>({
+  const [loadState, setLoadState] = useState<PregnanciesLoadState>({
     status: "loading",
   });
 
   /** Loads active records newest first and ignores results superseded by a newer request or focus change. */
-  const loadBabies = useCallback(async () => {
+  const loadPregnancies = useCallback(async () => {
     const version = ++requestVersion.current;
-    const revision = getBabyRecordsRevision(clientId);
+    const revision = getPregnancyRecordsRevision(clientId);
     // An interrupted query must remain eligible for a reload on the next focus.
     lastRequestedRevision.current = null;
     setLoadState({ status: "loading" });
     try {
       const rows = await getDb()
         .select()
-        .from(babies)
-        .where(and(eq(babies.clientId, clientId), isNull(babies.deletedAt)))
-        .orderBy(desc(babies.createdAt), desc(babies.id));
+        .from(pregnancies)
+        .where(
+          and(
+            eq(pregnancies.clientId, clientId),
+            isNull(pregnancies.deletedAt),
+          ),
+        )
+        .orderBy(desc(pregnancies.createdAt), desc(pregnancies.id));
       if (version !== requestVersion.current) return;
-      const parsed = z.array(babiesSchema).safeParse(rows);
+      const parsed = z.array(pregnanciesSchema).safeParse(rows);
       lastRequestedRevision.current = revision;
       setLoadState(
         parsed.success
-          ? { status: "loaded", babies: parsed.data }
+          ? { status: "loaded", pregnancies: parsed.data }
           : { status: "error" },
       );
     } catch {
@@ -93,14 +102,14 @@ export function ClientBabiesPage({
 
   useFocusEffect(
     useCallback(() => {
-      const currentRevision = getBabyRecordsRevision(clientId);
+      const currentRevision = getPregnancyRecordsRevision(clientId);
       if (active && lastRequestedRevision.current !== currentRevision) {
-        void loadBabies();
+        void loadPregnancies();
       }
       return () => {
         requestVersion.current += 1;
       };
-    }, [active, clientId, loadBabies]),
+    }, [active, clientId, loadPregnancies]),
   );
 
   return (
@@ -112,58 +121,60 @@ export function ClientBabiesPage({
       <View style={styles.toolbar}>
         <View>
           <Text header style={styles.heading}>
-            Baby records
+            Pregnancy records
           </Text>
           <Text style={styles.subheading}>Newest first</Text>
         </View>
         <Button
           icon={<Plus color={theme.primaryForeground} size={17} />}
-          onPress={() => router.push(`/clients/${clientId}/babies/new`)}
+          onPress={() => router.push(`/clients/${clientId}/pregnancies/new`)}
           size="compact"
-          title="Add baby"
+          title="Add pregnancy"
         />
       </View>
 
       {loadState.status === "loading" && (
         <View style={styles.state}>
           <ActivityIndicator color={theme.primary} />
-          <Text style={styles.stateCopy}>Loading baby records…</Text>
+          <Text style={styles.stateCopy}>Loading pregnancy records…</Text>
         </View>
       )}
       {loadState.status === "error" && (
         <View style={styles.state}>
           <Text header style={styles.stateTitle}>
-            Couldn’t load baby records
+            Couldn’t load pregnancy records
           </Text>
           <Text style={styles.stateCopy}>
             Check the database and try again.
           </Text>
-          <Button onPress={() => void loadBabies()} title="Retry" />
+          <Button onPress={() => void loadPregnancies()} title="Retry" />
         </View>
       )}
-      {loadState.status === "loaded" && loadState.babies.length === 0 && (
+      {loadState.status === "loaded" && loadState.pregnancies.length === 0 && (
         <View style={styles.state}>
           <View style={styles.emptyIcon}>
             <Baby color={theme.primary} size={25} />
           </View>
           <Text header style={styles.stateTitle}>
-            No baby records yet
+            No pregnancy records yet
           </Text>
           <Text style={styles.stateCopy}>
             Add a record when there are details to keep with this client.
           </Text>
         </View>
       )}
-      {loadState.status === "loaded" && loadState.babies.length > 0 && (
+      {loadState.status === "loaded" && loadState.pregnancies.length > 0 && (
         <View style={styles.list}>
-          {loadState.babies.map((baby) => {
-            const age = getBabyAgeInDays(baby);
+          {loadState.pregnancies.map((pregnancy) => {
+            const age = getBabyAgeInDays(pregnancy);
             return (
               <Button
-                accessibilityLabel={`Open ${baby.name || "baby record"}`}
-                key={baby.id}
+                accessibilityLabel={`Open ${pregnancy.name || "pregnancy record"}`}
+                key={pregnancy.id}
                 onPress={() =>
-                  router.push(`/clients/${clientId}/babies/${baby.id}`)
+                  router.push(
+                    `/clients/${clientId}/pregnancies/${pregnancy.id}`,
+                  )
                 }
                 size="bare"
                 style={styles.row}
@@ -171,24 +182,36 @@ export function ClientBabiesPage({
               >
                 <View style={styles.rowCopy}>
                   <Text numberOfLines={1} style={styles.name}>
-                    {baby.name || "Baby record"}
+                    {pregnancy.name || "Pregnancy record"}
                   </Text>
                   <Text style={styles.timestamp}>
-                    Created {formatTimestamp(baby.createdAt)}
+                    Created {formatTimestamp(pregnancy.createdAt)}
                   </Text>
                   <View style={styles.details}>
                     <Detail
                       label="Outcome"
                       value={
-                        baby.outcome
-                          ? babyOutcomeLabels[baby.outcome]
+                        pregnancy.outcome
+                          ? pregnancyOutcomeLabels[pregnancy.outcome]
                           : "Not specified"
                       }
                     />
-                    {baby.eventDate && (
+                    {pregnancy.estimatedDeliveryDate && (
                       <Detail
-                        label={getEventDateLabel(baby.outcome)}
-                        value={baby.eventDate}
+                        label="Estimated delivery"
+                        value={pregnancy.estimatedDeliveryDate}
+                      />
+                    )}
+                    {pregnancy.actualDeliveryDate && (
+                      <Detail
+                        label="Actual delivery"
+                        value={pregnancy.actualDeliveryDate}
+                      />
+                    )}
+                    {pregnancy.eventDate && (
+                      <Detail
+                        label={getEventDateLabel(pregnancy.outcome)}
+                        value={pregnancy.eventDate}
                       />
                     )}
                     {age != null && (
@@ -197,45 +220,47 @@ export function ClientBabiesPage({
                         value={`${age} ${age === 1 ? "day" : "days"}`}
                       />
                     )}
-                    {baby.sex && (
+                    {pregnancy.sex && (
                       <Detail
                         label="Sex"
                         value={
-                          baby.sex === "male"
+                          pregnancy.sex === "male"
                             ? "Male"
-                            : baby.sex === "female"
+                            : pregnancy.sex === "female"
                               ? "Female"
                               : "Unknown"
                         }
                       />
                     )}
-                    {baby.birthWeightGrams != null && (
+                    {pregnancy.birthWeightGrams != null && (
                       <Detail
                         label="Weight"
-                        value={`${baby.birthWeightGrams} g`}
+                        value={`${pregnancy.birthWeightGrams} g`}
                       />
                     )}
-                    {baby.gestationalAgeDays != null && (
+                    {pregnancy.gestationalAgeDays != null && (
                       <Detail
                         label="Gestational age"
-                        value={formatGestationalAge(baby.gestationalAgeDays)}
+                        value={formatGestationalAge(
+                          pregnancy.gestationalAgeDays,
+                        )}
                       />
                     )}
-                    {baby.bloodType && (
-                      <Detail label="Blood type" value={baby.bloodType} />
+                    {pregnancy.bloodType && (
+                      <Detail label="Blood type" value={pregnancy.bloodType} />
                     )}
-                    {baby.feedingType && (
+                    {pregnancy.feedingType && (
                       <Detail
                         label="Feeding type"
-                        value={feedingTypeLabels[baby.feedingType]}
+                        value={feedingTypeLabels[pregnancy.feedingType]}
                       />
                     )}
                   </View>
-                  {baby.riskFactors && (
+                  {pregnancy.riskFactors && (
                     <View style={styles.riskFactors}>
                       <Text style={styles.detailLabel}>Risk factors</Text>
                       <Text numberOfLines={3} style={styles.riskPreview}>
-                        {baby.riskFactors}
+                        {pregnancy.riskFactors}
                       </Text>
                     </View>
                   )}

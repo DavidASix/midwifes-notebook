@@ -8,32 +8,32 @@ import {
   useNavigation,
 } from "expo-router";
 
-import { BabyForm } from "@/components/BabyForm";
+import { PregnancyForm } from "@/components/PregnancyForm";
 import { StateView } from "@/components/ui/StateView";
 import { getDb } from "@/db";
-import { babies, babiesSchema } from "@/db/schema";
+import { pregnancies, pregnanciesSchema } from "@/db/schema";
 import {
-  babyToFormValues,
-  buildBabyUpdate,
-  initialBabyFormValues,
-  type BabyFormErrors,
-  type BabyFormValues,
-} from "@/lib/baby-form";
+  pregnancyToFormValues,
+  buildPregnancyUpdate,
+  initialPregnancyFormValues,
+  type PregnancyFormErrors,
+  type PregnancyFormValues,
+} from "@/lib/pregnancy-form";
 import { makeStyles } from "@/lib/make-styles";
-import { markBabyRecordsChanged } from "@/lib/baby-record";
+import { markPregnancyRecordsChanged } from "@/lib/pregnancy-record";
 import { parsePositiveIntegerRouteParam } from "@/lib/route-params";
 import { useTheme } from "@/lib/theme-context";
 import { showErrorToast, showSuccessToast } from "@/lib/toast";
 
-type BabyLoadState =
+type PregnancyLoadState =
   | { status: "loading" }
-  | { status: "loaded"; baseline: BabyFormValues }
+  | { status: "loaded"; baseline: PregnancyFormValues }
   | { status: "invalid" }
   | { status: "missing" }
   | { status: "error" };
 
-/** Edits and archives one client-owned baby record while protecting changes. */
-export default function EditBabyScreen() {
+/** Edits and archives one client-owned pregnancy record while protecting changes. */
+export default function EditPregnancyScreen() {
   // Hooks
   const db = getDb();
   const styles = useStyles();
@@ -41,12 +41,12 @@ export default function EditBabyScreen() {
   const navigation = useNavigation();
 
   // URL state
-  const { id: routeId, babyId: routeBabyId } = useLocalSearchParams<{
+  const { id: routeId, pregnancyId: routePregnancyId } = useLocalSearchParams<{
     id?: string | string[];
-    babyId?: string | string[];
+    pregnancyId?: string | string[];
   }>();
   const clientId = parsePositiveIntegerRouteParam(routeId);
-  const babyId = parsePositiveIntegerRouteParam(routeBabyId);
+  const pregnancyId = parsePositiveIntegerRouteParam(routePregnancyId);
 
   // Refs for lifecycle management
   const leavingAllowed = useRef(false);
@@ -56,13 +56,15 @@ export default function EditBabyScreen() {
     useRef<Parameters<typeof navigation.dispatch>[0]>(null);
 
   // Component state
-  const [loadState, setLoadState] = useState<BabyLoadState>(() =>
-    clientId == null || babyId == null
+  const [loadState, setLoadState] = useState<PregnancyLoadState>(() =>
+    clientId == null || pregnancyId == null
       ? { status: "invalid" }
       : { status: "loading" },
   );
-  const [values, setValues] = useState<BabyFormValues>(initialBabyFormValues);
-  const [errors, setErrors] = useState<BabyFormErrors>({});
+  const [values, setValues] = useState<PregnancyFormValues>(
+    initialPregnancyFormValues,
+  );
+  const [errors, setErrors] = useState<PregnancyFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isArchiving, setIsArchiving] = useState(false);
 
@@ -76,8 +78,8 @@ export default function EditBabyScreen() {
   );
 
   /** Loads and validates the client-owned record before initializing the editable baseline. */
-  const loadBaby = useCallback(async () => {
-    if (clientId == null || babyId == null) {
+  const loadPregnancy = useCallback(async () => {
+    if (clientId == null || pregnancyId == null) {
       setLoadState({ status: "invalid" });
       return;
     }
@@ -85,12 +87,12 @@ export default function EditBabyScreen() {
     try {
       const rows = await db
         .select()
-        .from(babies)
+        .from(pregnancies)
         .where(
           and(
-            eq(babies.id, babyId),
-            eq(babies.clientId, clientId),
-            isNull(babies.deletedAt),
+            eq(pregnancies.id, pregnancyId),
+            eq(pregnancies.clientId, clientId),
+            isNull(pregnancies.deletedAt),
           ),
         )
         .limit(1);
@@ -98,23 +100,23 @@ export default function EditBabyScreen() {
         setLoadState({ status: "missing" });
         return;
       }
-      const parsed = babiesSchema.safeParse(rows[0]);
+      const parsed = pregnanciesSchema.safeParse(rows[0]);
       if (!parsed.success) {
         setLoadState({ status: "error" });
         return;
       }
-      const baseline = babyToFormValues(parsed.data);
+      const baseline = pregnancyToFormValues(parsed.data);
       setValues(baseline);
       setErrors({});
       setLoadState({ status: "loaded", baseline });
     } catch {
       setLoadState({ status: "error" });
     }
-  }, [babyId, clientId, db]);
+  }, [pregnancyId, clientId, db]);
 
   useEffect(() => {
-    void loadBaby();
-  }, [loadBaby]);
+    void loadPregnancy();
+  }, [loadPregnancy]);
 
   /** Confirms draft loss once and resumes the original navigation action when approved. */
   const confirmDiscard = useCallback(() => {
@@ -126,7 +128,7 @@ export default function EditBabyScreen() {
     };
     Alert.alert(
       "Discard your changes?",
-      "Your unsaved baby record edits will be lost.",
+      "Your unsaved pregnancy record edits will be lost.",
       [
         { text: "Keep editing", style: "cancel", onPress: closeConfirmation },
         {
@@ -169,9 +171,9 @@ export default function EditBabyScreen() {
   );
 
   /** Updates an editable field and clears its previous validation error while mutations are idle. */
-  function changeValue<K extends keyof BabyFormValues>(
+  function changeValue<K extends keyof PregnancyFormValues>(
     field: K,
-    value: BabyFormValues[K],
+    value: PregnancyFormValues[K],
   ) {
     if (mutationPending.current) return;
     setValues((current) => ({ ...current, [field]: value }));
@@ -180,12 +182,13 @@ export default function EditBabyScreen() {
 
   /** Validates and persists the draft, retaining entered values after a failed save. */
   async function submit() {
-    if (clientId == null || babyId == null || mutationPending.current) return;
-    const result = buildBabyUpdate(values);
+    if (clientId == null || pregnancyId == null || mutationPending.current)
+      return;
+    const result = buildPregnancyUpdate(values);
     if (!result.success) {
       setErrors(result.errors);
       showErrorToast(
-        "Check baby record",
+        "Check pregnancy record",
         "Correct the highlighted details and try again.",
       );
       return;
@@ -195,26 +198,26 @@ export default function EditBabyScreen() {
     setErrors({});
     try {
       const rows = await db
-        .update(babies)
+        .update(pregnancies)
         .set({ ...result.data, updatedAt: new Date().toISOString() })
         .where(
           and(
-            eq(babies.id, babyId),
-            eq(babies.clientId, clientId),
-            isNull(babies.deletedAt),
+            eq(pregnancies.id, pregnancyId),
+            eq(pregnancies.clientId, clientId),
+            isNull(pregnancies.deletedAt),
           ),
         )
         .returning();
-      if (!babiesSchema.safeParse(rows[0]).success) {
-        throw new Error("Baby update returned no valid record");
+      if (!pregnanciesSchema.safeParse(rows[0]).success) {
+        throw new Error("Pregnancy update returned no valid record");
       }
       leavingAllowed.current = true;
-      markBabyRecordsChanged(clientId);
-      showSuccessToast("Baby record updated", "Changes were saved.");
+      markPregnancyRecordsChanged(clientId);
+      showSuccessToast("Pregnancy record updated", "Changes were saved.");
       router.back();
     } catch {
       showErrorToast(
-        "Couldn’t save baby record",
+        "Couldn’t save pregnancy record",
         "Your entries are still here. Please try again.",
       );
       mutationPending.current = false;
@@ -222,55 +225,56 @@ export default function EditBabyScreen() {
     }
   }
 
-  /** Requests confirmation before hiding the stored baby record. */
+  /** Requests confirmation before hiding the stored pregnancy record. */
   function requestArchive() {
     if (mutationPending.current) return;
     Alert.alert(
-      "Delete this baby record?",
+      "Delete this pregnancy record?",
       "It will be hidden from the client record but remain stored locally.",
       [
         { text: "Cancel", style: "cancel" },
         {
           text: "Delete record",
           style: "destructive",
-          onPress: () => void archiveBaby(),
+          onPress: () => void archivePregnancy(),
         },
       ],
     );
   }
 
   /** Soft-deletes the scoped record with matching timestamps and leaves only after a valid result. */
-  async function archiveBaby() {
-    if (clientId == null || babyId == null || mutationPending.current) return;
+  async function archivePregnancy() {
+    if (clientId == null || pregnancyId == null || mutationPending.current)
+      return;
     mutationPending.current = true;
     setIsArchiving(true);
     const timestamp = new Date().toISOString();
     try {
       const rows = await db
-        .update(babies)
+        .update(pregnancies)
         .set({ deletedAt: timestamp, updatedAt: timestamp })
         .where(
           and(
-            eq(babies.id, babyId),
-            eq(babies.clientId, clientId),
-            isNull(babies.deletedAt),
+            eq(pregnancies.id, pregnancyId),
+            eq(pregnancies.clientId, clientId),
+            isNull(pregnancies.deletedAt),
           ),
         )
         .returning();
-      const parsed = babiesSchema.safeParse(rows[0]);
+      const parsed = pregnanciesSchema.safeParse(rows[0]);
       if (!parsed.success || parsed.data.deletedAt !== timestamp) {
-        throw new Error("Baby archive returned no valid record");
+        throw new Error("Pregnancy archive returned no valid record");
       }
       leavingAllowed.current = true;
-      markBabyRecordsChanged(clientId);
+      markPregnancyRecordsChanged(clientId);
       showSuccessToast(
-        "Baby record deleted",
+        "Pregnancy record deleted",
         "The record remains stored locally.",
       );
       router.back();
     } catch {
       showErrorToast(
-        "Couldn’t delete baby record",
+        "Couldn’t delete pregnancy record",
         "The record and your unsaved entries are still here. Please try again.",
       );
       mutationPending.current = false;
@@ -283,11 +287,11 @@ export default function EditBabyScreen() {
       <Stack.Screen
         options={{
           gestureEnabled: !isDirty && !isMutationPending,
-          title: "Baby record",
+          title: "Pregnancy record",
         }}
       />
       {loadState.status === "loading" && (
-        <StateView message="Loading baby record…">
+        <StateView message="Loading pregnancy record…">
           <ActivityIndicator color={theme.primary} />
         </StateView>
       )}
@@ -296,27 +300,27 @@ export default function EditBabyScreen() {
           action={() => router.back()}
           actionLabel="Go back"
           message="This link does not contain valid record numbers."
-          title="Invalid baby record"
+          title="Invalid pregnancy record"
         />
       )}
       {loadState.status === "missing" && (
         <StateView
           action={() => router.back()}
           actionLabel="Go back"
-          message="This baby record may have been deleted."
-          title="Baby record not found"
+          message="This pregnancy record may have been deleted."
+          title="Pregnancy record not found"
         />
       )}
       {loadState.status === "error" && (
         <StateView
-          action={() => void loadBaby()}
+          action={() => void loadPregnancy()}
           actionLabel="Retry"
           message="Check the database and try again."
-          title="Couldn’t load baby record"
+          title="Couldn’t load pregnancy record"
         />
       )}
       {loadState.status === "loaded" && (
-        <BabyForm
+        <PregnancyForm
           errors={errors}
           isArchiving={isArchiving}
           isSubmitting={isSubmitting}

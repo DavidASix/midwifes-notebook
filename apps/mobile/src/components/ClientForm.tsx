@@ -268,39 +268,10 @@ export function ClientForm({
 
         <FormSection
           collapsible
-          description="Pregnancy and clinical details"
+          description="Client clinical details"
           icon={<HeartPulse color={theme.primary} size={20} />}
           title="Clinical"
         >
-          <FormDateField
-            disabled={isPending}
-            error={errors.estimatedDeliveryDate}
-            label="Estimated delivery date"
-            onChange={(value) => onChange("estimatedDeliveryDate", value)}
-            value={values.estimatedDeliveryDate}
-          />
-          <View style={styles.twoColumnRow}>
-            <View style={styles.column}>
-              <FormIntegerField
-                disabled={isPending}
-                error={errors.gravida}
-                label="Gravida"
-                onChange={(value) => onChange("gravida", value)}
-                placeholder="Total pregnancies"
-                value={values.gravida}
-              />
-            </View>
-            <View style={styles.column}>
-              <FormIntegerField
-                disabled={isPending}
-                error={errors.parity}
-                label="Parity"
-                onChange={(value) => onChange("parity", value)}
-                placeholder="Total deliveries"
-                value={values.parity}
-              />
-            </View>
-          </View>
           <FormChoiceGroup
             disabled={isPending}
             label="Blood type"
