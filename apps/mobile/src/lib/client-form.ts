@@ -15,9 +15,6 @@ const optionalDateSchema = z.iso
 
 const clientUpdateSchema = clientsSchema.omit({
   id: true,
-  actualDeliveryDate: true,
-  deliveryMethod: true,
-  tearDegree: true,
   isActive: true,
   createdAt: true,
   updatedAt: true,
@@ -37,9 +34,6 @@ const clientFormFieldsSchema = clientUpdateSchema
       .min(1, "Last name is required."),
     dateOfBirth: optionalDateSchema,
     age: optionalIntegerSchema,
-    estimatedDeliveryDate: optionalDateSchema,
-    gravida: optionalIntegerSchema,
-    parity: optionalIntegerSchema,
   })
   .superRefine((values, context) => {
     const todayIso = toIsoDate(new Date());
@@ -55,17 +49,6 @@ const clientFormFieldsSchema = clientUpdateSchema
         code: "custom",
         path: ["dateOfBirth"],
         message: "Date of birth cannot be in the future.",
-      });
-    }
-    if (
-      values.gravida !== undefined &&
-      values.parity !== undefined &&
-      values.parity > values.gravida
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["parity"],
-        message: "Parity cannot be greater than gravida.",
       });
     }
   });

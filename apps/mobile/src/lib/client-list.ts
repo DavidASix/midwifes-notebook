@@ -1,4 +1,4 @@
-import type { clients } from "@/db/schema";
+import type { ClientWithPregnancySummary as ClientRecord } from "@/lib/client-pregnancies";
 
 export const clientStatuses = [
   "prenatal",
@@ -9,7 +9,6 @@ export const clientStatusFilters = ["all", ...clientStatuses] as const;
 
 export type ClientStatus = (typeof clientStatuses)[number];
 export type ClientStatusFilter = (typeof clientStatusFilters)[number];
-type ClientRecord = typeof clients.$inferSelect;
 type ClientNameFields = Pick<
   ClientRecord,
   "firstName" | "middleName" | "lastName" | "preferredName" | "partnerName"

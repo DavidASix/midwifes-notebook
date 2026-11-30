@@ -1,7 +1,8 @@
-import { isoCalendarDateSchema, type ClientRecord } from "@/db/schema";
+import { isoCalendarDateSchema } from "@/db/schema";
+import type { ClientWithPregnancySummary as ClientRecord } from "@/lib/client-pregnancies";
 import { deriveClientStatus, type ClientStatus } from "@/lib/client-list";
 
-export type { ClientRecord } from "@/db/schema";
+export type { ClientWithPregnancySummary as ClientRecord } from "@/lib/client-pregnancies";
 
 export const missingClientValue = "—";
 
