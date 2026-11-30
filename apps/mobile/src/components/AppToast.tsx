@@ -14,22 +14,25 @@ import { makeStyles } from "@/lib/make-styles";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize, radius } from "@/lib/themes";
 
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 
 type ToastKind = "success" | "error" | "info";
 
 type ToastCardProps = Pick<ToastConfigParams<unknown>, "text1" | "text2"> & {
+  props?: { onPress?: () => void };
   icon: LucideIcon;
   kind: ToastKind;
 };
 
-function ToastCard({ icon: Icon, kind, text1, text2 }: ToastCardProps) {
+/** Shows an alert by default. Providing an action makes the card a button that dismisses the toast before running it. */
+function ToastCard({ icon: Icon, kind, text1, text2, props }: ToastCardProps) {
   const styles = useStyles();
   const theme = useTheme();
   const color = kind === "error" ? theme.destructive : theme.primary;
 
-  return (
-    <View accessibilityRole="alert" style={styles.card}>
+  const content = (
+    <>
       <View style={[styles.icon, { backgroundColor: theme.accent }]}>
         <Icon color={color} size={20} strokeWidth={2.2} />
       </View>
@@ -37,6 +40,28 @@ function ToastCard({ icon: Icon, kind, text1, text2 }: ToastCardProps) {
         {text1 && <Text style={styles.title}>{text1}</Text>}
         {text2 && <Text style={styles.message}>{text2}</Text>}
       </View>
+    </>
+  );
+  const action = props?.onPress;
+  if (action) {
+    return (
+      <Button
+        variant="ghost"
+        size="bare"
+        style={styles.card}
+        accessibilityLabel={[text1, text2].filter(Boolean).join(". ")}
+        onPress={() => {
+          Toast.hide();
+          action();
+        }}
+      >
+        {content}
+      </Button>
+    );
+  }
+  return (
+    <View accessible accessibilityRole="alert" style={styles.card}>
+      {content}
     </View>
   );
 }
