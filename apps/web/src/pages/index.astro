@@ -83,68 +83,46 @@ const faqs = [
     <!-- Hero -->
     <section aria-label="Introduction" class="relative overflow-hidden">
       <div
-        class="pointer-events-none absolute inset-0 bg-linear-to-br from-accent/60 via-background to-background"
+        class="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-14 md:grid-cols-2 lg:gap-20 lg:py-20"
       >
-      </div>
-
-      <div
-        class="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 py-20 md:grid-cols-2 lg:py-32"
-      >
-        <div class="flex flex-col gap-6">
+        <div class="flex flex-col items-start gap-6">
           <span
-            class="w-fit rounded-full border border-border px-2.5 py-1 text-xs font-medium text-foreground"
+            class="w-fit rounded-full border border-border px-2.5 py-1 text-xs font-medium"
           >
             Private · Offline-first
           </span>
-
           <h1
-            class="font-heading text-4xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+            class="font-heading text-5xl font-medium leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl"
           >
-            Your notes,
-            <span class="text-primary">your clients</span>, your device.
+            Your notes, <span class="text-primary">your clients</span>, your
+            device.
           </h1>
-
-          <div
-            class="flex max-w-lg flex-col gap-2 text-base leading-relaxed text-muted-foreground sm:text-lg"
-          >
-            <p>
-              Midwife's Notebook is a private client management app for midwives
-              and doulas.
-            </p>
-            <p>
-              Track client records while on-the-go — all stored locally on your
-              phone.
-            </p>
-            <p>No cloud. No account. PHIPA Compliant.</p>
-          </div>
-
-          <div class="flex flex-col gap-3 pt-2">
-            <p class="text-sm font-medium text-foreground">
+          <p class="max-w-md text-lg leading-relaxed">
+            Check who's due, find a partner's name, or jot down a note between
+            visits. Built for midwives and doulas, it keeps client records on
+            your phone, even when you're offline.
+          </p>
+          <div class="w-full max-w-md border-t border-border pt-5">
+            <p class="mb-3 text-sm font-medium">
               Be first to know when we launch:
             </p>
-            <WaitlistForm class="w-full max-w-md" buttonLabel="Notify me" />
-            <p class="text-xs text-muted-foreground">
+            <WaitlistForm buttonLabel="Notify me" />
+            <p class="mt-2 text-xs text-muted-foreground">
               No spam. One email when the app is available.
             </p>
           </div>
         </div>
-
-        <div
-          class="relative flex items-center justify-center gap-6 lg:justify-end"
-        >
-          <div class="relative z-10 -rotate-3 translate-y-4">
-            <PhoneFrame
-              src="/mockup-client-list.png"
-              alt="Client list screen showing prenatal and postpartum patients"
+        <figure class="photo-print">
+          <div class="overflow-hidden">
+            <img
+              class="hero-photo"
+              src="/holding-baby.webp"
+              alt="Midwife holding a newborn"
+              width="1200"
+              height="900"
             />
           </div>
-          <div class="relative z-20 rotate-2">
-            <PhoneFrame
-              src="/mockup-client-detail.png"
-              alt="Client detail screen showing clinical information"
-            />
-          </div>
-        </div>
+        </figure>
       </div>
     </section>
 
@@ -168,24 +146,21 @@ const faqs = [
 
     <!-- Features -->
     <section aria-label="Features" class="bg-muted/40 py-20 lg:py-28">
-      <div class="mx-auto max-w-6xl px-6">
+      <div class="mx-auto max-w-360 px-6">
         <div class="mb-12 flex flex-col gap-3">
-          <SectionLabel>What's inside</SectionLabel>
           <h2
             class="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
           >
-            Everything you need to reference your records on the go.
+            Your reference on the go
           </h2>
-          <p class="max-w-xl text-base text-muted-foreground">
-            Built specifically for midwives and doulas — not adapted from a
-            generic clinic system.
-          </p>
         </div>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
+        <div
+          class="max-w-7xl mx-auto grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6"
+        >
           {
             features.map((f) => (
-              <div class="rounded-2xl border border-border/60 bg-card p-6 ring-1 ring-foreground/5">
+              <div class="border-t border-border py-5 pr-4">
                 <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary">
                   <Icon
                     name={f.icon}
@@ -217,15 +192,17 @@ const faqs = [
           Designed for how you actually work.
         </h2>
         <p class="mx-auto mt-3 max-w-xl text-base text-primary-foreground/70">
-          Clean, clear, and fast. Inspired by modern consumer apps — but built
-          for the realities of a midwifery practice.
+          Open a name in the register to see care notes, pregnancy dates and
+          partner details.
         </p>
       </div>
 
       <div
         class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div class="flex w-max items-end gap-6 px-6 pb-4 md:mx-auto">
+        <div
+          class="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-8 px-6 py-4"
+        >
           <div class="flex shrink-0 flex-col items-center gap-4">
             <PhoneFrame
               src="/mockup-client-list.png"
@@ -233,29 +210,6 @@ const faqs = [
             />
             <p class="text-sm font-medium text-primary-foreground/80">
               Client register
-            </p>
-          </div>
-
-          <div class="flex shrink-0 flex-col items-center gap-4">
-            <div
-              class="relative mx-auto flex w-55 aspect-[9/19.5] flex-col items-center justify-center gap-2 rounded-[2.5rem] border-4 border-primary-foreground/15 bg-primary-foreground/5 p-6 text-center"
-            >
-              <Icon
-                name="lucide:wrench"
-                width={32}
-                height={32}
-                class="text-primary-foreground/30"
-                aria-hidden="true"
-              />
-              <p class="text-xs text-primary-foreground/40">
-                Clinical tools screen
-              </p>
-              <p class="text-[10px] text-primary-foreground/25">
-                Screenshot coming soon
-              </p>
-            </div>
-            <p class="text-sm font-medium text-primary-foreground/80">
-              Clinical tools
             </p>
           </div>
 
@@ -268,70 +222,9 @@ const faqs = [
               Client detail
             </p>
           </div>
-
-          <div class="flex shrink-0 flex-col items-center gap-4">
-            <div
-              class="relative mx-auto flex w-55 aspect-[9/19.5] flex-col items-center justify-center gap-2 rounded-[2.5rem] border-4 border-primary-foreground/15 bg-primary-foreground/5 p-6 text-center"
-            >
-              <Icon
-                name="lucide:calendar"
-                width={32}
-                height={32}
-                class="text-primary-foreground/30"
-                aria-hidden="true"
-              />
-              <p class="text-xs text-primary-foreground/40">Calendar screen</p>
-              <p class="text-[10px] text-primary-foreground/25">
-                Screenshot coming soon
-              </p>
-            </div>
-            <p class="text-sm font-medium text-primary-foreground/80">
-              Due date calendar
-            </p>
-          </div>
         </div>
       </div>
     </section>
-
-    <!-- Who it's for -->
-    <section aria-label="Who it's for" class="bg-muted/30 py-20 lg:py-28">
-      <div class="mx-auto max-w-7xl px-6">
-        <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16">
-          <div class="order-2 flex flex-col gap-4 lg:order-1 lg:flex-1">
-            <SectionLabel>Who it's for</SectionLabel>
-            <h2
-              class="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
-            >
-              Built for care providers.
-            </h2>
-            <p class="text-base leading-relaxed text-muted-foreground">
-              Midwife's Notebook is for midwives, doulas, and other care
-              providers who manage their own client lists on the go. It focuses
-              on allowing you to easily access &amp; update your client notes
-              while visiting clients wherever they are. Whether you use it as a
-              staging-area before you transfer your notes to Accuro, or as the
-              primary place you track your client information, it provides
-              focused, private record-keeping.
-            </p>
-          </div>
-
-          <div
-            class="order-1 mx-auto w-2/3 overflow-hidden rounded-2xl sm:w-1/2 lg:order-2 lg:w-auto lg:flex-1"
-          >
-            <img
-              src="/holding-baby.webp"
-              alt="Midwife holding a newborn"
-              width="896"
-              height="512"
-              class="w-full object-cover"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Separator -->
-    <div class="h-px bg-border" aria-hidden="true"></div>
 
     <!-- CTA -->
     <section aria-label="Stay in the loop" class="bg-muted/30 py-20 lg:py-28">
@@ -455,6 +348,20 @@ const faqs = [
 </script>
 
 <style>
+  .photo-print {
+    margin-inline: 0.4rem;
+    padding: 0.65rem;
+    background: var(--background);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px -14px rgb(50 44 29 / 35%);
+    transform: rotate(1.5deg);
+  }
+
+  .hero-photo {
+    width: 100%;
+    height: auto;
+  }
+
   [data-accordion-body] {
     transition: grid-template-rows 250ms ease;
   }

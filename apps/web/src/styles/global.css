@@ -50,8 +50,8 @@
   --secondary-foreground: oklch(0.988 0.005 95.1);
   /* muted: warm light gray #edecea */
   --muted: oklch(0.943 0.003 84.6);
-  /* muted-foreground: slate-gray */
-  --muted-foreground: oklch(0.717 0.034 255.6);
+  /* muted ink on warm paper */
+  --muted-foreground: oklch(0.49 0.025 160);
   /* accent: very light teal #edf7f3 */
   --accent: oklch(0.968 0.012 170.3);
   --accent-foreground: oklch(0.348 0.056 162.4);
