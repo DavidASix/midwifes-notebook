@@ -33,6 +33,7 @@ import { FormTextField } from "@/components/ui/FormTextField";
 import { Text } from "@/components/ui/Text";
 
 type ClientFormProps = {
+  onOpenPregnancies?: () => void;
   mode: "create" | "edit";
   presentation: "bottom-sheet" | "screen";
   values: ClientFormValues;
@@ -140,6 +141,7 @@ export function ClientForm({
   onSubmit,
   onCancel,
   onArchive,
+  onOpenPregnancies,
   isArchiving = false,
 }: ClientFormProps) {
   const styles = useStyles();
@@ -304,6 +306,7 @@ export function ClientForm({
             </>
           ) : (
             <PregnancyCountsDisplay
+              onOpenPregnancies={onOpenPregnancies}
               gravida={values.gravida ?? 0}
               parity={values.parity ?? 0}
             />
