@@ -8,6 +8,8 @@ import {
 import { missingClientValue, type ClientRecord } from "@/lib/client-detail";
 import { fireEvent, renderWithTheme, screen } from "@/test-utils";
 
+jest.mock("@/lib/toast", () => ({ showInfoToast: jest.fn() }));
+
 jest.mock("@/components/ClientNotesPage", () => {
   const ReactForMock = jest.requireActual<typeof import("react")>("react");
   const { Text } =
@@ -83,7 +85,11 @@ describe("ClientDetailContent", () => {
     expect(screen.getByText("Ellie")).toBeTruthy();
     expect(screen.getByText("Positive")).toBeTruthy();
     expect(screen.getByText("Negative")).toBeTruthy();
-    expect(screen.getByText("G2 P1")).toBeTruthy();
+    fireEvent.press(screen.getByText("G2 P1"));
+    expect(jest.requireMock("@/lib/toast").showInfoToast).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.stringMatching(/pregnancies/i),
+    );
     expect(screen.getByText("Previous postpartum hemorrhage")).toBeTruthy();
     expect(screen.getByText("Prenatal")).toBeTruthy();
     expect(screen.getAllByText(missingClientValue).length).toBeGreaterThan(0);

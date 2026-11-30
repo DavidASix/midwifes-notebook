@@ -22,6 +22,7 @@ import { fontFamilies, fontSize } from "@/lib/themes";
 
 import { Text } from "@/components/ui/Text";
 import { ClientPregnanciesPage } from "@/components/ClientPregnanciesPage";
+import { PregnancyCountsDisplay } from "@/components/PregnancyCountsDisplay";
 import { ClientNotesPage } from "@/components/ClientNotesPage";
 
 const clientDetailTabs = ["client", "pregnancies", "notes"] as const;
@@ -72,7 +73,7 @@ const tabLabels: Record<ClientDetailTab, string> = {
 
 type DetailField = {
   label: string;
-  value: string;
+  value: string | React.ReactElement;
   fullWidth?: boolean;
 };
 
@@ -97,8 +98,14 @@ function DetailSection({
             key={field.label}
             style={[styles.field, field.fullWidth && styles.fullWidthField]}
           >
-            <Text style={styles.fieldLabel}>{field.label}</Text>
-            <Text style={styles.fieldValue}>{field.value}</Text>
+            {typeof field.value === "string" ? (
+              <>
+                <Text style={styles.fieldLabel}>{field.label}</Text>
+                <Text style={styles.fieldValue}>{field.value}</Text>
+              </>
+            ) : (
+              field.value
+            )}
           </View>
         ))}
       </View>
@@ -121,7 +128,6 @@ function ClientInformationPage({
   isCareStatusPending,
 }: ClientInformationPageProps) {
   const styles = useStyles();
-  const gravidaParity = `G${client.gravida} P${client.parity}`;
 
   return (
     <BottomSheetScrollView
@@ -179,7 +185,12 @@ function ClientInformationPage({
           { label: "GBS status", value: formatClinicalSign(client.gbsStatus) },
           {
             label: "Gravida & parity",
-            value: gravidaParity,
+            value: (
+              <PregnancyCountsDisplay
+                gravida={client.gravida}
+                parity={client.parity}
+              />
+            ),
           },
           {
             label: "Delivery method",
