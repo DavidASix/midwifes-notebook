@@ -32,6 +32,7 @@ jest.mock("expo-router", () => {
   const navigation = {
     addListener: jest.fn(() => jest.fn()),
     dispatch: jest.fn(),
+    isFocused: jest.fn(() => true),
   };
   MockStack.Screen = jest.fn(() => null);
   return {
@@ -176,7 +177,25 @@ describe("EditClientScreen", () => {
     expect(jest.requireMock("@/lib/toast").showInfoToast).toHaveBeenCalledWith(
       expect.any(String),
       expect.stringMatching(/pregnancies/i),
+      expect.any(Function),
     );
+    const toast = jest.requireMock("@/lib/toast").showInfoToast;
+    const pressToast = toast.mock.lastCall[2];
+    pressToast();
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith({
+      pathname: "/clients/[id]",
+      params: { id: "7", tab: "pregnancies" },
+    });
+    mockRouter.dismissTo.mockClear();
+    mockNavigation.isFocused.mockReturnValueOnce(false);
+    pressToast();
+    fireEvent.changeText(screen.getByLabelText("First name"), "Changed");
+    pressToast();
+    expect(mockRouter.dismissTo).not.toHaveBeenCalled();
+    fireEvent.press(
+      screen.getByRole("button", { name: "Gravida 2, parity 1" }),
+    );
+    expect(toast.mock.lastCall[2]).toBeUndefined();
     expect(mockSet).not.toHaveBeenCalled();
   });
 
