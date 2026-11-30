@@ -310,6 +310,18 @@ export default function EditClientScreen() {
           isArchiving={isArchiving}
           isSubmitting={isSubmitting}
           mode="edit"
+          onOpenPregnancies={
+            isDirty || isMutationPending
+              ? undefined
+              : () => {
+                  if (clientId !== null && !mutationPending.current) {
+                    router.dismissTo({
+                      pathname: "/clients/[id]",
+                      params: { id: String(clientId), tab: "pregnancies" },
+                    });
+                  }
+                }
+          }
           onArchive={requestArchive}
           onCancel={requestLeave}
           onChange={changeValue}
