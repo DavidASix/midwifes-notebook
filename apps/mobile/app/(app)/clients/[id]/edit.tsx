@@ -19,6 +19,7 @@ import {
   type ClientFormErrors,
   type ClientFormValues,
 } from "@/lib/client-form";
+import { loadClientCounts } from "@/lib/client-history";
 import { makeStyles } from "@/lib/make-styles";
 import { parsePositiveIntegerRouteParam } from "@/lib/route-params";
 import { useTheme } from "@/lib/theme-context";
@@ -82,7 +83,10 @@ export default function EditClientScreen() {
         setLoadState({ status: "error" });
         return;
       }
-      const baseline = clientToFormValues(parsed.data);
+      const baseline = {
+        ...clientToFormValues(parsed.data),
+        ...(await loadClientCounts(db, clientId)),
+      };
       setValues(baseline);
       setErrors({});
       setLoadState({ status: "loaded", baseline });
@@ -164,7 +168,12 @@ export default function EditClientScreen() {
 
   /** Validates and persists edits before returning to client detail. */
   async function submit() {
-    if (clientId == null || mutationPending.current) return;
+    if (
+      clientId == null ||
+      mutationPending.current ||
+      loadState.status !== "loaded"
+    )
+      return;
     const result = buildClientUpdate(values);
     if (!result.success) {
       setErrors(result.errors);

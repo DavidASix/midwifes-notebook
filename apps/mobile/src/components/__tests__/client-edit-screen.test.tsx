@@ -49,7 +49,8 @@ jest.mock("expo-router", () => {
 
 jest.mock("@/db", () => {
   const limit = jest.fn();
-  const selectWhere = jest.fn(() => ({ limit }));
+  const orderBy = jest.fn(async () => []);
+  const selectWhere = jest.fn(() => ({ limit, orderBy }));
   const from = jest.fn(() => ({ where: selectWhere }));
   const returning = jest.fn();
   const updateWhere = jest.fn(() => ({ returning }));
@@ -60,6 +61,8 @@ jest.mock("@/db", () => {
   };
   return {
     __esModule: true,
+    openTransactionDb: jest.fn(),
+    orderBy,
     db,
     from,
     getDb: () => db,
@@ -72,6 +75,7 @@ jest.mock("@/db", () => {
 });
 
 jest.mock("@/lib/toast", () => ({
+  showInfoToast: jest.fn(),
   showErrorToast: jest.fn(),
   showSuccessToast: jest.fn(),
 }));
@@ -143,6 +147,37 @@ describe("EditClientScreen", () => {
     expect(screen.getByLabelText("First name").props.value).toBe("Amina");
     expect(screen.getByLabelText("Last name").props.value).toBe("Yusuf");
     expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+  });
+
+  it("shows derived G/P and directs edits to Pregnancies", async () => {
+    mockDatabase.orderBy.mockResolvedValueOnce([
+      {
+        id: 1,
+        actualDeliveryDate: null,
+        eventDate: null,
+        outcome: "delivery_unspecified",
+        fromCounts: true,
+      },
+      {
+        id: 2,
+        actualDeliveryDate: null,
+        eventDate: null,
+        outcome: null,
+        fromCounts: false,
+      },
+    ]);
+    renderWithTheme(<EditClientScreen />);
+    fireEvent.press(await screen.findByLabelText("Expand Clinical section"));
+    expect(screen.queryByLabelText("G (gravida)")).toBeNull();
+    expect(screen.queryByLabelText("P (parity)")).toBeNull();
+    fireEvent.press(
+      screen.getByRole("button", { name: "Gravida 2, parity 1" }),
+    );
+    expect(jest.requireMock("@/lib/toast").showInfoToast).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.stringMatching(/pregnancies/i),
+    );
+    expect(mockSet).not.toHaveBeenCalled();
   });
 
   it("saves edits, clears optional values to null, and preserves non-form fields", async () => {
