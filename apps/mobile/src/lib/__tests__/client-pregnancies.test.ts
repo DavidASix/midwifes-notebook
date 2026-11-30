@@ -4,7 +4,7 @@ import {
   type PregnancyRecord,
 } from "@/db/schema";
 import { createPregnancySeedData } from "../../../scripts/seed/pregnancies";
-import { withPregnancySummary } from "../client-pregnancies";
+import { currentPregnancy, withPregnancySummary } from "../client-pregnancies";
 import { deriveClientStatus, getClientDateSummary } from "../client-list";
 
 const client = clientsSchema.parse({
@@ -129,4 +129,49 @@ it("counts delivered pregnancies once, including outcomes without dates", () => 
     gravida: 4,
     parity: 2,
   });
+});
+
+it("counts an undated delivery entered from G/P while retaining the documented delivery summary", () => {
+  const birth = pregnancies.find(
+    (row) => row.clientId === client.id && row.actualDeliveryDate,
+  )!;
+  const entry: PregnancyRecord = {
+    ...birth,
+    id: 123,
+    fromCounts: true,
+    outcome: "delivery_unspecified",
+    actualDeliveryDate: null,
+    eventDate: null,
+    estimatedDeliveryDate: null,
+    createdAt: "2026-11-30T12:00:00.000Z",
+  };
+  expect(withPregnancySummary(client, [birth, entry])).toMatchObject({
+    gravida: 2,
+    parity: 2,
+    actualDeliveryDate: birth.actualDeliveryDate,
+  });
+});
+
+it("uses the later delivery for the summary and leaves an older blank record unconfirmed", () => {
+  const birth = pregnancies.find(
+    (row) => row.clientId === client.id && row.actualDeliveryDate,
+  )!;
+  const blank = {
+    ...birth,
+    id: 100,
+    outcome: null,
+    eventDate: null,
+    actualDeliveryDate: null,
+    estimatedDeliveryDate: null,
+    createdAt: "2020-01-01T00:00:00.000Z",
+  };
+  expect(currentPregnancy([blank, birth])).toBeUndefined();
+  expect(deriveClientStatus(withPregnancySummary(client, [blank, birth]))).toBe(
+    "postpartum",
+  );
+  const generated = { ...blank, fromCounts: true };
+  expect(currentPregnancy([generated, birth])).toBeUndefined();
+  expect(
+    deriveClientStatus(withPregnancySummary(client, [generated, birth])),
+  ).toBe("postpartum");
 });
