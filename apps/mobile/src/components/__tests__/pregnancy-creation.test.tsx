@@ -108,6 +108,7 @@ function makePregnancy(
     sex: null,
     eventDate: null,
     birthWeightGrams: null,
+    fromCounts: false,
     gestationalAgeDays: null,
     bloodType: null,
     feedingType: null,

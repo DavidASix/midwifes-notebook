@@ -53,6 +53,8 @@ export const pregnancyOutcomeLabels: Record<
   live_birth: "Live birth",
   miscarriage: "Miscarriage",
   stillbirth: "Stillbirth",
+  completed_unknown: "Completed, outcome unknown",
+  delivery_unspecified: "Delivery, outcome unknown",
 };
 
 export const feedingTypeLabels: Record<

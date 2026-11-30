@@ -82,6 +82,7 @@ function makePregnancy(
     sex: "unknown",
     eventDate: "2026-09-15",
     birthWeightGrams: 3402,
+    fromCounts: false,
     gestationalAgeDays: 276,
     bloodType: "O+",
     feedingType: "combination",

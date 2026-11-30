@@ -109,6 +109,7 @@ export function createPregnancySeedData(
       const recordedDate = history.eventDate ?? "2026-09-01";
       return {
         clientId,
+        fromCounts: false,
         estimatedDeliveryDate: history.estimatedDeliveryDate ?? null,
         actualDeliveryDate: history.actualDeliveryDate ?? null,
         deliveryMethod: history.deliveryMethod ?? null,

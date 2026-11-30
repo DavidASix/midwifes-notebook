@@ -20,6 +20,8 @@ export const pregnancyOutcomes = [
   "live_birth",
   "miscarriage",
   "stillbirth",
+  "delivery_unspecified",
+  "completed_unknown",
 ] as const;
 
 export const deliveryMethods = ["SVD", "AVD", "C-Section"] as const;
@@ -39,6 +41,9 @@ export const pregnancies = sqliteTable(
     clientId: integer("client_id")
       .notNull()
       .references(() => clients.id),
+    fromCounts: integer("from_counts", { mode: "boolean" })
+      .notNull()
+      .default(false),
     estimatedDeliveryDate: text("estimated_delivery_date"),
     actualDeliveryDate: text("actual_delivery_date"),
     deliveryMethod: text("delivery_method", { enum: deliveryMethods }),

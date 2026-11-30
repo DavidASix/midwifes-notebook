@@ -5,6 +5,7 @@ import m0001 from "./0001_green_praxagora.sql";
 import m0002 from "./0002_curly_zaladane.sql";
 import m0003 from "./0003_naive_blindfold.sql";
 import m0004 from "./0004_pregnancies.sql";
+import m0005 from "./0005_count_only_pregnancies.sql";
 
 export default {
   journal,
@@ -14,5 +15,6 @@ export default {
     m0002,
     m0003,
     m0004,
+    m0005,
   },
 };
