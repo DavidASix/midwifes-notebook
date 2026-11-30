@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -6,6 +6,7 @@ import {
   View,
   type LayoutChangeEvent,
 } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 
@@ -276,8 +277,16 @@ export function ClientDetailContent({
   onCareStatusChange: (isInCare: boolean) => void;
   isCareStatusPending?: boolean;
 }) {
+  // Styles
   const styles = useStyles();
+
+  // One-time tab request from the route
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+
+  // Pager ref
   const pagerRef = useRef<FlatList<ClientDetailTab>>(null);
+
+  // Local pager state
   const [selectedTab, setSelectedTab] = useState<ClientDetailTab>("client");
   const [pageWidth, setPageWidth] = useState(0);
 
@@ -295,6 +304,13 @@ export function ClientDetailContent({
       animated: true,
     });
   }, []);
+
+  useEffect(() => {
+    if (tab === "pregnancies" && pageWidth > 0) {
+      selectTab("pregnancies");
+      router.setParams({ tab: undefined });
+    }
+  }, [pageWidth, selectTab, tab]);
 
   const swipeGesture = useMemo(
     () =>

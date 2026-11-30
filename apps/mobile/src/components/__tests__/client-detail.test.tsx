@@ -8,8 +8,11 @@ import {
 import { missingClientValue, type ClientRecord } from "@/lib/client-detail";
 import { act, fireEvent, renderWithTheme, screen } from "@/test-utils";
 
+let mockTab: string | undefined;
 jest.mock("expo-router", () => ({
+  router: { setParams: jest.fn() },
   useNavigation: () => ({ isFocused: () => true }),
+  useLocalSearchParams: () => ({ tab: mockTab }),
 }));
 
 jest.mock("@/lib/toast", () => ({ showInfoToast: jest.fn() }));
@@ -102,6 +105,18 @@ describe("ClientDetailContent", () => {
     expect(screen.getByText("Previous postpartum hemorrhage")).toBeTruthy();
     expect(screen.getByText("Prenatal")).toBeTruthy();
     expect(screen.getAllByText(missingClientValue).length).toBeGreaterThan(0);
+  });
+
+  it("opens the requested pregnancies tab once the pager has a width", () => {
+    mockTab = "pregnancies";
+    renderMeasuredDetail();
+    expect(
+      screen.getByRole("tab", { name: "Pregnancies", selected: true }),
+    ).toBeTruthy();
+    expect(
+      jest.requireMock("expo-router").router.setParams,
+    ).toHaveBeenCalledWith({ tab: undefined });
+    mockTab = undefined;
   });
 
   it("uses Not recorded throughout a sparse client instead of dash sentinels", () => {
