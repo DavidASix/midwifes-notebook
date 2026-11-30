@@ -1,4 +1,5 @@
 import type { PregnancyRecord } from "@/db/schema";
+import { isPregnancyOpen } from "./client-pregnancies";
 
 const revisions = new Map<number, number>();
 
@@ -56,6 +57,22 @@ export const pregnancyOutcomeLabels: Record<
   completed_unknown: "Completed, outcome unknown",
   delivery_unspecified: "Delivery, outcome unknown",
 };
+
+/** Labels an open record as current only when supported by the client history. */
+export function formatPregnancyStatus(
+  pregnancy: PregnancyRecord,
+  isCurrent: boolean,
+) {
+  if (isCurrent) return "Current pregnancy";
+  return isPregnancyOpen(pregnancy) ? "Status unconfirmed" : "Completed";
+}
+
+/** Formats the recorded outcome for the pregnancy card. */
+export function formatPregnancyOutcome(outcome: PregnancyRecord["outcome"]) {
+  if (outcome === null) return "Not specified";
+  if (outcome === "completed_unknown") return "Unknown";
+  return pregnancyOutcomeLabels[outcome];
+}
 
 export const feedingTypeLabels: Record<
   NonNullable<PregnancyRecord["feedingType"]>,
