@@ -1,3 +1,4 @@
+import { createHistoryDatabase } from "@/test-utils/history-database";
 import React from "react";
 import { Alert } from "react-native";
 
@@ -73,7 +74,15 @@ jest.mock("@/db", () => {
     insert: jest.fn(() => ({ values })),
     select: jest.fn(() => ({ from })),
   };
-  return { __esModule: true, db, from, getDb: () => db, values, where };
+  return {
+    __esModule: true,
+    openTransactionDb: jest.fn(),
+    db,
+    from,
+    getDb: () => db,
+    values,
+    where,
+  };
 });
 
 jest.mock("@/lib/toast", () => ({
@@ -119,6 +128,45 @@ describe("NewClientScreen", () => {
     jest.restoreAllMocks();
   });
 
+  it("rolls back a failed history write and saves the retained draft on retry", async () => {
+    const database = createHistoryDatabase();
+    try {
+      mockDatabaseModule.openTransactionDb.mockImplementation(database.open);
+      database.reader.exec(
+        "CREATE TRIGGER fail_history BEFORE INSERT ON pregnancies WHEN NEW.outcome IS NULL BEGIN SELECT RAISE(ABORT, 'failure'); END",
+      );
+      renderWithTheme(<NewClientScreen />);
+      enterRequiredNames();
+      fireEvent.press(screen.getByLabelText("Expand Clinical section"));
+      fireEvent.changeText(screen.getByLabelText("G (gravida)"), "2");
+      fireEvent.changeText(screen.getByLabelText("P (parity)"), "1");
+      fireEvent.press(screen.getByText("Add client"));
+      await waitFor(() => expect(mockShowErrorToast).toHaveBeenCalled());
+      expect(database.reader.prepare("SELECT id FROM clients").all()).toEqual(
+        [],
+      );
+      expect(
+        database.reader.prepare("SELECT id FROM pregnancies").all(),
+      ).toEqual([]);
+      expect(mockRouter.back).not.toHaveBeenCalled();
+      database.reader.exec("DROP TRIGGER fail_history");
+      fireEvent.press(screen.getByText("Add client"));
+      await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+      expect(
+        database.reader
+          .prepare(
+            "SELECT first_name, outcome FROM clients JOIN pregnancies ON clients.id=pregnancies.client_id ORDER BY pregnancies.id",
+          )
+          .all(),
+      ).toEqual([
+        { first_name: "Zara", outcome: "delivery_unspecified" },
+        { first_name: "Zara", outcome: null },
+      ]);
+    } finally {
+      database.close();
+    }
+  });
+
   it("inserts a minimal client and dismisses only after persistence succeeds", async () => {
     renderWithTheme(<NewClientScreen />);
     enterRequiredNames();
@@ -152,6 +200,18 @@ describe("NewClientScreen", () => {
     expect(screen.getByText("First name is required.")).toBeTruthy();
     expect(screen.getByText("Last name is required.")).toBeTruthy();
     expect(mockValues).not.toHaveBeenCalled();
+  });
+
+  it("shows a parity error when P exceeds G", () => {
+    renderWithTheme(<NewClientScreen />);
+    enterRequiredNames();
+    fireEvent.press(screen.getByLabelText("Expand Clinical section"));
+    fireEvent.changeText(screen.getByLabelText("G (gravida)"), "2");
+    fireEvent.changeText(screen.getByLabelText("P (parity)"), "3");
+    fireEvent.press(screen.getByText("Add client"));
+
+    expect(screen.getByText("P cannot exceed G.")).toBeTruthy();
+    expect(mockDb.insert).not.toHaveBeenCalled();
   });
 
   it("blocks an invalid age and allows saving after correction", async () => {
