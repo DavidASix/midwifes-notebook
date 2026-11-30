@@ -124,6 +124,27 @@ describe("EditPregnancyScreen", () => {
     expect(mockRouter.back).toHaveBeenCalled();
   });
 
+  it.each(["", "   "])(
+    "preserves generated history when the saved name still normalizes to blank (%j)",
+    async (name) => {
+      mockLimit.mockResolvedValue([
+        makePregnancy({
+          fromCounts: true,
+          name: null,
+          eventDate: null,
+          outcome: null,
+        }),
+      ]);
+      renderWithTheme(<EditPregnancyScreen />);
+      const field = await screen.findByLabelText("Name");
+      if (name) fireEvent.changeText(field, name);
+      fireEvent.press(await screen.findByText("Save record"));
+      expect(mockRouter.back).toHaveBeenCalledTimes(1);
+      expect(mockSet).not.toHaveBeenCalled();
+      expect(mockMarkPregnancyRecordsChanged).not.toHaveBeenCalled();
+    },
+  );
+
   it.each([
     ["Pounds", "Ounces"],
     ["Ounces", "Pounds"],
@@ -165,12 +186,12 @@ describe("EditPregnancyScreen", () => {
     expect(screen.getByText(error)).toBeTruthy();
     expect(mockSet).not.toHaveBeenCalled();
 
-    fireEvent.changeText(screen.getByLabelText("Pounds"), "7");
+    fireEvent.changeText(screen.getByLabelText("Pounds"), "8");
     expect(screen.queryByText(error)).toBeNull();
     fireEvent.press(screen.getByText("Save record"));
     await waitFor(() =>
       expect(mockSet).toHaveBeenCalledWith(
-        expect.objectContaining({ birthWeightGrams: 3402 }),
+        expect.objectContaining({ birthWeightGrams: 3856 }),
       ),
     );
   });

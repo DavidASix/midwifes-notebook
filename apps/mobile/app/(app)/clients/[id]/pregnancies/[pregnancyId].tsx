@@ -184,6 +184,10 @@ export default function EditPregnancyScreen() {
   async function submit() {
     if (clientId == null || pregnancyId == null || mutationPending.current)
       return;
+    if (!isDirty) {
+      router.back();
+      return;
+    }
     const result = buildPregnancyUpdate(values);
     if (!result.success) {
       setErrors(result.errors);
@@ -193,13 +197,27 @@ export default function EditPregnancyScreen() {
       );
       return;
     }
+    if (loadState.status !== "loaded") return;
+    const baseline = buildPregnancyUpdate(loadState.baseline);
+    if (
+      baseline.success &&
+      JSON.stringify(result.data) === JSON.stringify(baseline.data)
+    ) {
+      leavingAllowed.current = true;
+      router.back();
+      return;
+    }
     mutationPending.current = true;
     setIsSubmitting(true);
     setErrors({});
     try {
       const rows = await db
         .update(pregnancies)
-        .set({ ...result.data, updatedAt: new Date().toISOString() })
+        .set({
+          ...result.data,
+          fromCounts: false,
+          updatedAt: new Date().toISOString(),
+        })
         .where(
           and(
             eq(pregnancies.id, pregnancyId),
