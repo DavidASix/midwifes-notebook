@@ -23,6 +23,7 @@ import { makeStyles } from "@/lib/make-styles";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize, useFormBottomPadding } from "@/lib/themes";
 
+import { PregnancyCountsDisplay } from "@/components/PregnancyCountsDisplay";
 import { Button } from "@/components/ui/Button";
 import { BottomSheetKeyboardAwareScrollView } from "@/components/ui/BottomSheetKeyboardAwareScrollView";
 import { FormChoiceGroup } from "@/components/ui/FormChoiceGroup";
@@ -272,6 +273,41 @@ export function ClientForm({
           icon={<HeartPulse color={theme.primary} size={20} />}
           title="Clinical"
         >
+          {mode === "create" ? (
+            <>
+              <Text style={styles.helperText}>
+                Enter the total pregnancies and deliveries. Saving updates the
+                pregnancy history.
+              </Text>
+              <View style={styles.twoColumnRow}>
+                <View style={styles.column}>
+                  <FormIntegerField
+                    label="G (gravida)"
+                    value={values.gravida}
+                    error={errors.gravida}
+                    disabled={isPending}
+                    placeholder="0"
+                    onChange={(value) => onChange("gravida", value)}
+                  />
+                </View>
+                <View style={styles.column}>
+                  <FormIntegerField
+                    label="P (parity)"
+                    value={values.parity}
+                    error={errors.parity}
+                    disabled={isPending}
+                    placeholder="0"
+                    onChange={(value) => onChange("parity", value)}
+                  />
+                </View>
+              </View>
+            </>
+          ) : (
+            <PregnancyCountsDisplay
+              gravida={values.gravida ?? 0}
+              parity={values.parity ?? 0}
+            />
+          )}
           <FormChoiceGroup
             disabled={isPending}
             label="Blood type"
