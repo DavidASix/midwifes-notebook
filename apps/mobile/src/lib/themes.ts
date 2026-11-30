@@ -91,7 +91,7 @@ export const themes: Record<Theme, ColorTheme> = {
     secondary: "#059669",
     secondaryForeground: "#fcfbf7",
     muted: "#edecea",
-    mutedForeground: "#96a5b9",
+    mutedForeground: "#5e6c80",
     accent: "#edf7f3",
     accentForeground: "#1a4331",
     destructive: "#dc2626",
