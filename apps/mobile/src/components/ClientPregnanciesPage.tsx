@@ -15,13 +15,15 @@ import {
   type PregnancyRecord,
 } from "@/db/schema";
 import {
-  pregnancyOutcomeLabels,
+  formatPregnancyOutcome,
+  formatPregnancyStatus,
   feedingTypeLabels,
   formatGestationalAge,
   getBabyAgeInDays,
   getPregnancyRecordsRevision,
   getEventDateLabel,
 } from "@/lib/pregnancy-record";
+import { currentPregnancy } from "@/lib/client-pregnancies";
 import { makeStyles } from "@/lib/make-styles";
 import { formatTimestamp } from "@/lib/dates";
 import { useTheme } from "@/lib/theme-context";
@@ -112,6 +114,10 @@ export function ClientPregnanciesPage({
     }, [active, clientId, loadPregnancies]),
   );
 
+  const current =
+    loadState.status === "loaded"
+      ? currentPregnancy(loadState.pregnancies)
+      : undefined;
   return (
     <BottomSheetScrollView
       contentContainerStyle={styles.content}
@@ -166,10 +172,12 @@ export function ClientPregnanciesPage({
       {loadState.status === "loaded" && loadState.pregnancies.length > 0 && (
         <View style={styles.list}>
           {loadState.pregnancies.map((pregnancy) => {
+            const isCurrent = pregnancy.id === current?.id;
+            const status = formatPregnancyStatus(pregnancy, isCurrent);
             const age = getBabyAgeInDays(pregnancy);
             return (
               <Button
-                accessibilityLabel={`Open ${pregnancy.name || "pregnancy record"}`}
+                accessibilityLabel={`Open ${pregnancy.name || "pregnancy record"}, ${status}`}
                 key={pregnancy.id}
                 onPress={() =>
                   router.push(
@@ -181,6 +189,9 @@ export function ClientPregnanciesPage({
                 variant="ghost"
               >
                 <View style={styles.rowCopy}>
+                  <Text style={isCurrent ? styles.currentBadge : styles.status}>
+                    {status}
+                  </Text>
                   <Text numberOfLines={1} style={styles.name}>
                     {pregnancy.name || "Pregnancy record"}
                   </Text>
@@ -190,11 +201,7 @@ export function ClientPregnanciesPage({
                   <View style={styles.details}>
                     <Detail
                       label="Outcome"
-                      value={
-                        pregnancy.outcome
-                          ? pregnancyOutcomeLabels[pregnancy.outcome]
-                          : "Not specified"
-                      }
+                      value={formatPregnancyOutcome(pregnancy.outcome)}
                     />
                     {pregnancy.estimatedDeliveryDate && (
                       <Detail
@@ -314,6 +321,16 @@ const useStyles = makeStyles((theme) => ({
     fontFamily: fontFamilies.heading.bold,
     fontSize: fontSize.lg,
   },
+  currentBadge: {
+    color: theme.primary,
+    backgroundColor: theme.accent,
+    borderRadius: 12,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    fontFamily: fontFamilies.base.bold,
+    fontSize: fontSize.xs,
+  },
+  status: { color: theme.mutedForeground, fontSize: fontSize.xs },
   timestamp: { color: theme.mutedForeground, fontSize: fontSize.xs },
   details: { width: "100%", flexDirection: "row", flexWrap: "wrap", rowGap: 8 },
   detail: { width: "50%", paddingRight: 8, gap: 1 },

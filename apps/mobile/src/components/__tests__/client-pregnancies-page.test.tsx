@@ -119,7 +119,7 @@ describe("ClientPregnanciesPage", () => {
     expect(screen.getByText("39 weeks, 3 days")).toBeTruthy();
     expect(screen.getByText("Combination")).toBeTruthy();
     expect(screen.getByText(/Monitor bilirubin/).props.numberOfLines).toBe(3);
-    fireEvent.press(screen.getByLabelText("Open Robin"));
+    fireEvent.press(screen.getByLabelText("Open Robin, Completed"));
     expect(mockRouter.push).toHaveBeenCalledWith("/clients/3/pregnancies/8");
   });
 
@@ -139,6 +139,7 @@ describe("ClientPregnanciesPage", () => {
     ]);
     renderWithTheme(<ClientPregnanciesPage active clientId={3} width={320} />);
     expect(await screen.findByText("Pregnancy record")).toBeTruthy();
+    expect(screen.getByText("Status unconfirmed")).toBeTruthy();
     expect(screen.getByText("Not specified")).toBeTruthy();
     expect(screen.queryByText("Age")).toBeNull();
   });
