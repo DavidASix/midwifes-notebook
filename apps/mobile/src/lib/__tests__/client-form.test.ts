@@ -55,6 +55,7 @@ describe("buildClientInsert", () => {
 
     expect(result).toEqual({
       success: true,
+      counts: { gravida: 0, parity: 0 },
       data: expect.objectContaining({
         firstName: "Amina",
         lastName: "Yusuf",
@@ -64,6 +65,20 @@ describe("buildClientInsert", () => {
       }),
     });
   });
+
+  it.each([buildClientInsert, buildClientUpdate])(
+    "keeps validated counts separate from client columns",
+    (build) => {
+      const result = build(validValues({ gravida: 3, parity: 2 }));
+      expect(result).toMatchObject({
+        success: true,
+        counts: { gravida: 3, parity: 2 },
+      });
+      if (!result.success) throw new Error("Expected valid input");
+      expect(result.data).not.toHaveProperty("gravida");
+      expect(result.data).not.toHaveProperty("parity");
+    },
+  );
 
   it("maps every constrained clinical choice without inventing defaults", () => {
     const result = buildClientInsert(
@@ -77,6 +92,7 @@ describe("buildClientInsert", () => {
 
     expect(result).toEqual({
       success: true,
+      counts: { gravida: 0, parity: 0 },
       data: expect.objectContaining({
         bloodType: "AB-",
         rhStatus: "-",
@@ -202,6 +218,7 @@ describe("client edit conversion", () => {
 
     expect(result).toEqual({
       success: true,
+      counts: { gravida: 0, parity: 0 },
       data: expect.objectContaining({
         firstName: "Amina",
         lastName: "Yusuf",

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { clients, clientsSchema } from "@/db/schema";
+import type { PregnancyCounts } from "./client-pregnancies";
 import { toIsoDate } from "./dates";
 
 const optionalIntegerSchema = z
@@ -32,10 +33,19 @@ const clientFormFieldsSchema = clientUpdateSchema
       .string({ error: "Last name is required." })
       .trim()
       .min(1, "Last name is required."),
+    gravida: z.int().nonnegative().optional(),
+    parity: z.int().nonnegative().optional(),
     dateOfBirth: optionalDateSchema,
     age: optionalIntegerSchema,
   })
   .superRefine((values, context) => {
+    if ((values.parity ?? 0) > (values.gravida ?? 0)) {
+      context.addIssue({
+        code: "custom",
+        path: ["parity"],
+        message: "P cannot exceed G.",
+      });
+    }
     const todayIso = toIsoDate(new Date());
     if (values.dateOfBirth && values.age !== undefined) {
       context.addIssue({
@@ -66,23 +76,22 @@ export type ClientFormErrors = Partial<Record<keyof ClientFormValues, string>>;
 
 export const initialClientFormValues: ClientFormValues = {};
 
-export type ClientFormResult =
-  | { success: true; data: typeof clients.$inferInsert }
+type ClientFormResult<T> =
+  | { success: true; data: T; counts: PregnancyCounts }
   | { success: false; errors: ClientFormErrors };
 
 export type ClientUpdate = z.infer<typeof clientUpdateSchema>;
 
-export type ClientUpdateResult =
-  | { success: true; data: ClientUpdate }
-  | { success: false; errors: ClientFormErrors };
-
-const editableClientFields = clientFormFieldsSchema.keyof().options;
+const editableClientFields = clientUpdateSchema.keyof().options;
 
 /** Validates form decisions and produces a database-ready client insert without blank nullable values. */
-export function buildClientInsert(values: ClientFormValues): ClientFormResult {
+export function buildClientInsert(
+  values: ClientFormValues,
+): ClientFormResult<typeof clients.$inferInsert> {
   const result = clientFormFieldsSchema.safeParse(values);
   if (result.success) {
-    return { success: true, data: result.data };
+    const { gravida = 0, parity = 0, ...data } = result.data;
+    return { success: true, data, counts: { gravida, parity } };
   }
 
   const errors: ClientFormErrors = {};
@@ -107,19 +116,15 @@ export function clientToFormValues(
 /** Validates an edit and explicitly clears every omitted nullable form field in SQLite. */
 export function buildClientUpdate(
   values: ClientFormValues,
-): ClientUpdateResult {
+): ClientFormResult<ClientUpdate> {
   const result = buildClientInsert(values);
   if (!result.success) return result;
 
   return {
     success: true,
-    data: clientUpdateSchema.parse(
-      Object.fromEntries(
-        editableClientFields.map((field) => [
-          field,
-          result.data[field] ?? null,
-        ]),
-      ),
-    ),
+    counts: result.counts,
+    data: Object.fromEntries(
+      editableClientFields.map((field) => [field, result.data[field] ?? null]),
+    ) as ClientUpdate,
   };
 }
