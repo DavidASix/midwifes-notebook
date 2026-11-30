@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { ClientForm } from "@/components/ClientForm";
 import { SlideUpScreen } from "@/components/ui/SlideUpScreen";
@@ -11,15 +11,28 @@ import {
   type ClientFormErrors,
   type ClientFormValues,
 } from "@/lib/client-form";
+import {
+  PregnancyCountError,
+  createClientWithHistory,
+} from "@/lib/client-history";
 import { showErrorToast, showSuccessToast } from "@/lib/toast";
 
+/** Creates a client and any pregnancy history entered with the form. */
 export default function NewClientScreen() {
+  // Hooks
   const db = getDb();
+
+  // Lifecycle refs
+  const pending = useRef(false);
+
+  // Form state
   const [values, setValues] = useState<ClientFormValues>(
     initialClientFormValues,
   );
   const [errors, setErrors] = useState<ClientFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Derived state
   const isDirty = useMemo(
     () => JSON.stringify(values) !== JSON.stringify(initialClientFormValues),
     [values],
@@ -32,6 +45,7 @@ export default function NewClientScreen() {
     },
   });
 
+  /** Updates the draft and clears the previous field error. */
   function changeValue<K extends keyof ClientFormValues>(
     field: K,
     value: ClientFormValues[K],
@@ -41,8 +55,9 @@ export default function NewClientScreen() {
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
+  /** Validates and saves the draft before dismissing the sheet. */
   async function submit() {
-    if (isSubmitting) return;
+    if (pending.current) return;
     const result = buildClientInsert(values);
     if (!result.success) {
       setErrors(result.errors);
@@ -53,13 +68,19 @@ export default function NewClientScreen() {
       return;
     }
 
+    pending.current = true;
     setIsSubmitting(true);
     setErrors({});
     try {
-      await db.insert(clients).values(result.data);
+      if (result.counts.gravida)
+        await createClientWithHistory(result.data, result.counts);
+      else await db.insert(clients).values(result.data);
       showSuccessToast("Client added", "The client record is ready.");
       sheet.dismiss();
-    } catch {
+    } catch (error) {
+      pending.current = false;
+      if (error instanceof PregnancyCountError)
+        setErrors({ gravida: error.message });
       showErrorToast(
         "Couldn't add client",
         "Your entries are still here. Please try again.",
