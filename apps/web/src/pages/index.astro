@@ -94,8 +94,8 @@ const faqs = [
           <h1
             class="font-heading text-5xl font-medium leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl"
           >
-            Your notes, <span class="text-primary">your clients</span>, your
-            device.
+            Your notes, <span class="ink-mark text-primary">your clients</span>,
+            your device.
           </h1>
           <p class="max-w-md text-lg leading-relaxed">
             Check who's due, find a partner's name, or jot down a note between
@@ -112,7 +112,7 @@ const faqs = [
             </p>
           </div>
         </div>
-        <figure class="photo-print">
+        <figure class="photo-print" data-enter>
           <div class="overflow-hidden">
             <img
               class="hero-photo"
@@ -156,11 +156,15 @@ const faqs = [
         </div>
 
         <div
-          class="max-w-7xl mx-auto grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6"
+          data-enter
+          class="feature-list max-w-7xl mx-auto grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6"
         >
           {
-            features.map((f) => (
-              <div class="border-t border-border py-5 pr-4">
+            features.map((f, index) => (
+              <div
+                class="feature-entry border-t border-border py-5 pr-4"
+                style={`--entry-delay: ${index * 220}ms`}
+              >
                 <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary">
                   <Icon
                     name={f.icon}
@@ -201,9 +205,9 @@ const faqs = [
         class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <div
-          class="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-8 px-6 py-4"
+          class="preview-pair mx-auto flex w-fit max-w-full flex-wrap justify-center gap-8 px-6 py-4"
         >
-          <div class="flex shrink-0 flex-col items-center gap-4">
+          <div class="flex shrink-0 flex-col items-center gap-4" data-enter>
             <PhoneFrame
               src="/mockup-client-list.png"
               alt="Client list screen with filter tabs for Prenatal, Postpartum, and Out of Care"
@@ -213,7 +217,7 @@ const faqs = [
             </p>
           </div>
 
-          <div class="flex shrink-0 flex-col items-center gap-4">
+          <div class="flex shrink-0 flex-col items-center gap-4" data-enter>
             <PhoneFrame
               src="/mockup-client-detail.png"
               alt="Client detail view showing identity, clinical stats, and partner information"
@@ -280,7 +284,7 @@ const faqs = [
                     name="lucide:chevron-down"
                     width={16}
                     height={16}
-                    class="shrink-0 transition-transform duration-200"
+                    class="shrink-0 motion-safe:transition-transform motion-safe:duration-200"
                     aria-hidden="true"
                     data-chevron
                   />
@@ -307,6 +311,24 @@ const faqs = [
 </BaseLayout>
 
 <script>
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    document
+      .querySelectorAll("[data-enter]")
+      .forEach((el) => observer.observe(el));
+  }
+
   const accordion = document.querySelector("[data-accordion]");
   if (accordion) {
     const triggers = Array.from(
@@ -362,7 +384,97 @@ const faqs = [
     height: auto;
   }
 
-  [data-accordion-body] {
-    transition: grid-template-rows 250ms ease;
+  .ink-mark {
+    position: relative;
+    isolation: isolate;
+    white-space: nowrap;
+  }
+
+  .ink-mark::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 68% -2% 4%;
+    background: color-mix(in srgb, var(--secondary) 27%, transparent);
+    clip-path: polygon(1% 22%, 97% 0, 100% 60%, 2% 100%, 0 72%);
+    transform-origin: left;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ink-mark::after {
+      animation: draw-rule 1.2s 350ms cubic-bezier(0.65, 0, 0.25, 1) backwards;
+    }
+
+    .photo-print.in-view .hero-photo {
+      animation: photo-zoom 6s ease-out both;
+    }
+
+    .feature-list.in-view > .feature-entry {
+      animation: rise-in 900ms cubic-bezier(0.16, 0.8, 0.25, 1)
+        var(--entry-delay) backwards;
+    }
+
+    .preview-pair > .in-view {
+      --slide-from: -34%;
+      --tilt-from: -13deg;
+      transform-origin: center 80%;
+      animation: spread-preview 1.7s cubic-bezier(0.16, 0.78, 0.22, 1) backwards;
+    }
+
+    .preview-pair > .in-view:nth-child(2) {
+      --slide-from: 34%;
+      --tilt-from: 13deg;
+    }
+
+    @media (min-width: 40rem) {
+      .preview-pair > .in-view:nth-child(2) {
+        animation-delay: 220ms;
+      }
+    }
+
+    @keyframes photo-zoom {
+      from {
+        transform: scale(1.18);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes draw-rule {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes spread-preview {
+      from {
+        transform: translate(var(--slide-from), 48px) rotate(var(--tilt-from))
+          scale(0.86);
+        opacity: 0;
+      }
+      to {
+        transform: translate(0) rotate(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    [data-accordion-body] {
+      transition: grid-template-rows 250ms ease;
+    }
   }
 </style>
