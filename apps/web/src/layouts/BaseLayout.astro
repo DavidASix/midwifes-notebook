@@ -39,8 +39,8 @@ const ogImageURL = new URL(ogImage, Astro.site);
     <script is:inline>
       window.plausible =
         window.plausible ||
-        function () {
-          (plausible.q = plausible.q || []).push(arguments);
+        function (...args) {
+          (plausible.q = plausible.q || []).push(args);
         };
       plausible.init =
         plausible.init ||
