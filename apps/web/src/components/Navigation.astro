@@ -1,5 +1,5 @@
 ---
-
+import { site } from "../lib/site";
 ---
 
 <header
@@ -17,6 +17,8 @@
         Midwife's Notebook
       </span>
     </div>
-    <span class="text-sm text-muted-foreground">Coming August 2026</span>
+    <span class="text-sm text-muted-foreground"
+      >Coming in {site.releaseWindow}</span
+    >
   </div>
 </header>

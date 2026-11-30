@@ -1,4 +1,5 @@
 export const site = {
+  releaseWindow: "early 2027",
   url: "https://www.midwifesnotebook.com",
   name: "Midwife's Notebook",
   title:

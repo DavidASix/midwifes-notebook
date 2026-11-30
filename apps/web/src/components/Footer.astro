@@ -1,5 +1,5 @@
 ---
-
+import { site } from "../lib/site";
 ---
 
 <footer class="border-t border-border bg-background py-8">
@@ -18,7 +18,9 @@
       >
     </div>
     <p class="text-xs text-muted-foreground">
-      A client management app for midwives and doulas. Launching August 2026.
+      A client management app for midwives and doulas. Coming in {
+        site.releaseWindow
+      }.
     </p>
     <p class="text-xs text-muted-foreground">
       Created by{" "}

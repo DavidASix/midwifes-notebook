@@ -7,6 +7,8 @@ import WaitlistForm from "../components/WaitlistForm.astro";
 import { Icon } from "astro-icon/components";
 import { faqPageSchema } from "../lib/schema";
 
+import { site } from "../lib/site";
+
 const features = [
   {
     title: "Client Records",
@@ -65,7 +67,7 @@ const faqs = [
   },
   {
     q: "When will it be available?",
-    a: "We're targeting August 2026 for the initial release on iOS and Android. Sign up above and we'll email you the moment it's live.",
+    a: `Midwife's Notebook is coming to iOS and Android in ${site.releaseWindow}. Join the waitlist and we'll email you when it's ready.`,
   },
 ];
 ---
@@ -155,15 +157,12 @@ const faqs = [
         <p
           class="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground"
         >
-          Available soon on
+          Coming in {site.releaseWindow}
         </p>
         <div class="flex flex-wrap justify-center gap-3">
           <StoreButton store="apple" />
           <StoreButton store="google" />
         </div>
-        <p class="text-xs text-muted-foreground">
-          Links live at launch — August 2026
-        </p>
       </div>
     </section>
 
@@ -340,7 +339,7 @@ const faqs = [
         class="mx-auto flex max-w-xl flex-col items-center justify-center gap-4 px-6 text-center"
       >
         <p class="text-sm italic text-muted-foreground">
-          Launching August 2026
+          Coming in {site.releaseWindow}
         </p>
         <h2
           class="font-heading text-3xl font-semibold tracking-tight sm:text-4xl"
