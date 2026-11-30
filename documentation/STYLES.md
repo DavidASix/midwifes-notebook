@@ -10,7 +10,7 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
 - Primary accent: deep forest green `#1a4331`
 - Secondary accent: emerald `#059669` — used for active states, GBS+ indicators, badge fills
 - Dark/text: near-black `#0f172a`
-- Muted: slate-gray `#96a5b9` — metadata, inactive labels, secondary text
+- Muted foreground: slate-gray `#5e6c80` in light mode and `#96a5b9` in dark mode for metadata, inactive labels, and secondary text
 - Status badges: low-contrast fills derived from the primary/secondary palette; Out of Care rendered in muted text, no fill
 
 ---
@@ -36,8 +36,9 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
 **Components**
 
 - Status badges: pill-shaped, uppercase, small text, low-contrast fill
-- Bottom tab bar: icon + label, active state in `#1a4331`
-- Detail view tabs: underline indicator, inactive labels in `#96a5b9`
+- Bottom tab bar: icons and labels use `primary` for the selected tab and `mutedForeground` for inactive tabs.
+  The bar uses `background` with a `border` top divider in both light and dark themes.
+- Detail view tabs: underline indicator, inactive labels use `mutedForeground`
 - Forms: one scrollable column of open sections directly on the page background, each with a compact tinted icon, serif
   title, and short supporting description; related short fields may share a row while long-form inputs remain full width
 - Collapsible form sections: collapsed sections show only their icon, title, description, and a trailing down chevron;
@@ -62,7 +63,7 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
   and no stack navigation header. Their bottom edge respects the device safe area so actions remain above system
   navigation controls. Shared surface styling and chrome belong to `SlideUpScreen`, while feature content is composed
   inside that surface
-- Skeleton loaders: used wherever load time may exceed 200ms — match the geometry of the content they replace (row height, label width, badge width), colored in a `#96a5b9`-tinted pulse
+- Skeleton loaders: used wherever load time may exceed 200ms — match the geometry of the content they replace (row height, label width, badge width), with a pulse tinted by `mutedForeground`
 - Onboarding: full-width horizontal pages with a single primary action, centered copy, and pagination dots fixed above the device's bottom safe area; the active dot is elongated and uses the primary accent
 
 ---
