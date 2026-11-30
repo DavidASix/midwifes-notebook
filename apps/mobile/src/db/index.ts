@@ -8,6 +8,7 @@ import { seedDatabase } from "../../scripts/seed";
 
 const DB_NAME = "midwifes_notebook.db";
 
+let openWriteConnection: (() => ReturnType<typeof open>) | undefined;
 let _db: ReturnType<typeof drizzle<typeof schema>> | undefined;
 
 /**
@@ -23,6 +24,7 @@ export async function initDb(key: string): Promise<void> {
   _db = drizzle(sqlite, { schema });
   await migrate(_db, migrations);
   if (__DEV__) await seedDatabase(_db);
+  openWriteConnection = () => open({ name: DB_NAME, encryptionKey: key });
 }
 
 /**
@@ -43,5 +45,12 @@ export function getDb() {
  * the app. The underlying SQLite file is not affected.
  */
 export function resetDb(): void {
+  openWriteConnection = undefined;
   _db = undefined;
+}
+
+/** Opens a private connection so other screens cannot join a multi-statement write. The caller owns its lifetime. */
+export function openTransactionDb() {
+  if (!openWriteConnection) throw new Error("Database not initialized.");
+  return drizzle(openWriteConnection(), { schema });
 }
