@@ -69,12 +69,12 @@ describe("matchesClientName", () => {
     expect(matchesClientName(names, "martin, oliv")).toBe(true);
   });
 
-  it("includes preferred, partner, and future related baby names in one search", () => {
+  it("includes preferred, partner, and future related pregnancy names in one search", () => {
     expect(matchesClientName(names, "liv mar")).toBe(true);
     expect(matchesClientName(names, "jordan mar")).toBe(true);
-    expect(matchesClientName(names, "baby june", ["Baby June Martin"])).toBe(
-      true,
-    );
+    expect(
+      matchesClientName(names, "pregnancy june", ["Pregnancy June Martin"]),
+    ).toBe(true);
   });
 
   it("keeps clients visible for an empty query and excludes unrelated names", () => {
@@ -91,11 +91,14 @@ describe("deriveClientStatus", () => {
   });
 
   it("distinguishes active prenatal and postpartum clients by delivery date", () => {
-    expect(deriveClientStatus({ isActive: 1, actualDeliveryDate: null })).toBe(
-      "prenatal",
-    );
     expect(
-      deriveClientStatus({ isActive: 1, actualDeliveryDate: "2026-07-01" }),
+      deriveClientStatus({ isActive: 1 as const, actualDeliveryDate: null }),
+    ).toBe("prenatal");
+    expect(
+      deriveClientStatus({
+        isActive: 1 as const,
+        actualDeliveryDate: "2026-07-01",
+      }),
     ).toBe("postpartum");
   });
 });
@@ -103,7 +106,7 @@ describe("deriveClientStatus", () => {
 describe("isClientVisible", () => {
   const prenatalOlivia = {
     ...names,
-    isActive: 1,
+    isActive: 1 as const,
     actualDeliveryDate: null,
   };
 
@@ -123,7 +126,7 @@ describe("getClientDateSummary", () => {
   it("shows an EDD without postpartum metadata before delivery", () => {
     expect(
       getClientDateSummary({
-        isActive: 1,
+        isActive: 1 as const,
         actualDeliveryDate: null,
         estimatedDeliveryDate: "2026-10-18",
       }),
@@ -134,7 +137,7 @@ describe("getClientDateSummary", () => {
     expect(
       getClientDateSummary(
         {
-          isActive: 1,
+          isActive: 1 as const,
           actualDeliveryDate: "2026-07-20",
           estimatedDeliveryDate: "2026-07-22",
         },

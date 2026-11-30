@@ -1,16 +1,22 @@
-import type { BabyRecord } from "@/db/schema";
+import type { PregnancyRecord } from "@/db/schema";
 import {
-  babyToFormValues,
-  buildBabyInsert,
-  buildBabyUpdate,
-} from "@/lib/baby-form";
+  pregnancyToFormValues,
+  buildPregnancyInsert,
+  buildPregnancyUpdate,
+} from "@/lib/pregnancy-form";
 import { gramsToPoundsOunces, poundsOuncesToGrams } from "@/lib/weight";
-import { getBabyAgeInDays, getEventDateLabel } from "@/lib/baby-record";
+import { getBabyAgeInDays, getEventDateLabel } from "@/lib/pregnancy-record";
 
-function makeBaby(overrides: Partial<BabyRecord> = {}): BabyRecord {
+function makePregnancy(
+  overrides: Partial<PregnancyRecord> = {},
+): PregnancyRecord {
   return {
     id: 1,
     clientId: 2,
+    estimatedDeliveryDate: null,
+    actualDeliveryDate: null,
+    deliveryMethod: null,
+    tearDegree: null,
     name: null,
     sex: null,
     eventDate: null,
@@ -27,10 +33,10 @@ function makeBaby(overrides: Partial<BabyRecord> = {}): BabyRecord {
   };
 }
 
-describe("baby record persistence", () => {
+describe("pregnancy record persistence", () => {
   it("accepts a completely blank record and normalizes every optional value to null", () => {
     expect(
-      buildBabyInsert(2, {
+      buildPregnancyInsert(2, {
         name: "   ",
         riskFactors: " ",
       }),
@@ -38,6 +44,10 @@ describe("baby record persistence", () => {
       success: true,
       data: {
         clientId: 2,
+        estimatedDeliveryDate: null,
+        actualDeliveryDate: null,
+        deliveryMethod: null,
+        tearDegree: null,
         name: null,
         sex: null,
         outcome: null,
@@ -51,8 +61,62 @@ describe("baby record persistence", () => {
     });
   });
 
+  it("round-trips pregnancy delivery fields and clears them explicitly", () => {
+    const pregnancy = makePregnancy({
+      estimatedDeliveryDate: "2026-06-05",
+      actualDeliveryDate: "2026-06-02",
+      deliveryMethod: "SVD",
+      tearDegree: 2,
+    });
+    expect(
+      buildPregnancyUpdate(pregnancyToFormValues(pregnancy)),
+    ).toMatchObject({
+      success: true,
+      data: {
+        estimatedDeliveryDate: "2026-06-05",
+        actualDeliveryDate: "2026-06-02",
+        deliveryMethod: "SVD",
+        tearDegree: 2,
+      },
+    });
+    expect(buildPregnancyUpdate({})).toMatchObject({
+      success: true,
+      data: {
+        estimatedDeliveryDate: null,
+        actualDeliveryDate: null,
+        deliveryMethod: null,
+        tearDegree: null,
+      },
+    });
+  });
+
+  it("accepts future estimates but rejects impossible dates and invalid delivery choices", () => {
+    expect(
+      buildPregnancyUpdate({ estimatedDeliveryDate: "2999-01-01" }).success,
+    ).toBe(true);
+    const result = buildPregnancyUpdate({
+      estimatedDeliveryDate: "2026-02-31",
+      actualDeliveryDate: "2999-01-01",
+      deliveryMethod: "invalid" as never,
+      tearDegree: 5 as never,
+    });
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.errors).toMatchObject({
+        estimatedDeliveryDate: expect.any(String),
+        deliveryMethod: expect.any(String),
+        tearDegree: expect.any(String),
+      });
+    expect(
+      buildPregnancyUpdate({ actualDeliveryDate: "2999-01-01" }),
+    ).toMatchObject({
+      success: false,
+      errors: { actualDeliveryDate: expect.any(String) },
+    });
+  });
+
   it("stores gestational weeks and days as one non-negative whole-day value", () => {
-    const result = buildBabyUpdate({
+    const result = buildPregnancyUpdate({
       gestationalWeeks: 39,
       gestationalDays: 6,
     });
@@ -63,7 +127,7 @@ describe("baby record persistence", () => {
   });
 
   it("rejects negative numbers, out-of-range gestational days, and invalid enums", () => {
-    const result = buildBabyUpdate({
+    const result = buildPregnancyUpdate({
       birthWeightGrams: -1,
       gestationalWeeks: -1,
       gestationalDays: 7,
@@ -81,7 +145,7 @@ describe("baby record persistence", () => {
   });
 
   it("rejects a structurally valid future event date", () => {
-    const result = buildBabyUpdate({ eventDate: "2999-01-01" });
+    const result = buildPregnancyUpdate({ eventDate: "2999-01-01" });
     expect(result).toEqual({
       success: false,
       errors: { eventDate: expect.any(String) },
@@ -90,12 +154,12 @@ describe("baby record persistence", () => {
 
   it("maps total gestational days back to editable weeks and days", () => {
     expect(
-      babyToFormValues(makeBaby({ gestationalAgeDays: 276 })),
+      pregnancyToFormValues(makePregnancy({ gestationalAgeDays: 276 })),
     ).toMatchObject({ gestationalWeeks: 39, gestationalDays: 3 });
   });
 });
 
-describe("baby display conversions", () => {
+describe("pregnancy display conversions", () => {
   it("rounds imperial entry to whole grams and converts back to tenths of an ounce", () => {
     expect(poundsOuncesToGrams(7, 8)).toBe(3402);
     expect(gramsToPoundsOunces(3402)).toEqual({ pounds: 7, ounces: 8 });
@@ -116,19 +180,19 @@ describe("baby display conversions", () => {
     const today = new Date(2026, 8, 17, 18);
     expect(
       getBabyAgeInDays(
-        makeBaby({ outcome: "live_birth", eventDate: "2026-09-15" }),
+        makePregnancy({ outcome: "live_birth", eventDate: "2026-09-15" }),
         today,
       ),
     ).toBe(2);
     expect(
       getBabyAgeInDays(
-        makeBaby({ outcome: "miscarriage", eventDate: "2026-09-15" }),
+        makePregnancy({ outcome: "miscarriage", eventDate: "2026-09-15" }),
         today,
       ),
     ).toBeNull();
     expect(
       getBabyAgeInDays(
-        makeBaby({ outcome: null, eventDate: "2026-09-15" }),
+        makePregnancy({ outcome: null, eventDate: "2026-09-15" }),
         today,
       ),
     ).toBeNull();

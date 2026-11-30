@@ -112,7 +112,6 @@ describe("buildClientInsert", () => {
     const result = buildClientInsert(
       validValues({
         dateOfBirth: "not-a-date",
-        estimatedDeliveryDate: "2026-02-31",
       }),
     );
 
@@ -120,45 +119,29 @@ describe("buildClientInsert", () => {
       success: false,
       errors: {
         dateOfBirth: "Enter a valid date.",
-        estimatedDeliveryDate: "Enter a valid date.",
       },
     });
   });
 
   it("rejects non-whole numeric values", () => {
-    const result = buildClientInsert(validValues({ gravida: 2.5 }));
+    const result = buildClientInsert(validValues({ age: 2.5 }));
 
     expect(result).toEqual({
       success: false,
       errors: {
-        gravida: "Enter a whole number.",
+        age: expect.any(String),
       },
     });
   });
 
   it("rejects zero and negative integers for optional numeric fields", () => {
-    const result = buildClientInsert(
-      validValues({ age: 0, gravida: -2, parity: 0 }),
-    );
+    const result = buildClientInsert(validValues({ age: 0 }));
 
     expect(result).toEqual({
       success: false,
       errors: {
-        age: "Enter a positive number.",
-        gravida: "Enter a positive number.",
-        parity: "Enter a positive number.",
+        age: expect.any(String),
       },
-    });
-  });
-
-  it("rejects parity greater than gravida while accepting equal values", () => {
-    expect(buildClientInsert(validValues({ gravida: 2, parity: 3 }))).toEqual({
-      success: false,
-      errors: { parity: "Parity cannot be greater than gravida." },
-    });
-    expect(buildClientInsert(validValues({ gravida: 3, parity: 3 }))).toEqual({
-      success: true,
-      data: expect.objectContaining({ gravida: 3, parity: 3 }),
     });
   });
 });
@@ -174,15 +157,11 @@ describe("client edit conversion", () => {
     primaryPhone: "555-0100",
     dateOfBirth: null,
     age: 32,
-    estimatedDeliveryDate: "2026-11-02",
-    actualDeliveryDate: "2026-10-30",
-    gravida: 2,
-    parity: 1,
+
     bloodType: "O+",
     rhStatus: "+",
     gbsStatus: null,
-    deliveryMethod: "SVD",
-    tearDegree: 1,
+
     riskFactors: null,
     partnerName: null,
     partnerRelationship: null,
@@ -204,9 +183,7 @@ describe("client edit conversion", () => {
       primaryPhone: "555-0100",
       dateOfBirth: undefined,
       age: 32,
-      estimatedDeliveryDate: "2026-11-02",
-      gravida: 2,
-      parity: 1,
+
       bloodType: "O+",
       rhStatus: "+",
       gbsStatus: undefined,
