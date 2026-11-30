@@ -36,6 +36,29 @@ const features = [
   },
 ] as const;
 
+const screenshots = [
+  {
+    src: "/mockup-client-list.png",
+    alt: "All Clients tab with Claire Bennett listed first and marked postpartum",
+    caption: "Client register",
+  },
+  {
+    src: "/mockup-client-detail.png",
+    alt: "Claire Bennett’s Client tab showing her identity and clinical stats",
+    caption: "Client detail",
+  },
+  {
+    src: "/pregnancy-history.webp",
+    alt: "Pregnancy records showing delivery dates and newborn details, newest first",
+    caption: "Pregnancy history",
+  },
+  {
+    src: "/visit-note.webp",
+    alt: "A draft home visit note with a reminder to bring the feeding log",
+    caption: "Visit notes",
+  },
+];
+
 const faqs = [
   {
     q: "Is my data stored in the cloud?",
@@ -86,22 +109,22 @@ const faqs = [
         class="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-14 md:grid-cols-2 lg:gap-20 lg:py-20"
       >
         <div class="flex flex-col items-start gap-6">
-          <span
-            class="w-fit rounded-full border border-border px-2.5 py-1 text-xs font-medium"
-          >
-            Private · Offline-first
-          </span>
           <h1
             class="font-heading text-5xl font-medium leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl"
           >
             Your notes, <span class="ink-mark text-primary">your clients</span>,
             your device.
           </h1>
-          <p class="max-w-md text-lg leading-relaxed">
-            Check who's due, find a partner's name, or jot down a note between
-            visits. Built for midwives and doulas, it keeps client records on
-            your phone, even when you're offline.
-          </p>
+          <div class="max-w-md">
+            <p class="text-lg leading-relaxed">
+              Check who's due, find a partner's name, or jot down a note between
+              visits. Built for midwives and doulas, it keeps client records on
+              your phone, even when you're offline.
+            </p>
+            <p class="mt-2 text-sm text-muted-foreground">
+              Privacy-focused and offline-first.
+            </p>
+          </div>
           <div class="w-full max-w-md border-t border-border pt-5">
             <p class="mb-3 text-sm font-medium">
               Be first to know when we launch:
@@ -204,28 +227,26 @@ const faqs = [
       <div
         class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
+        <script is:inline>
+          if ("IntersectionObserver" in window) {
+            document.currentScript.parentElement.classList.add(
+              "gallery-motion",
+            );
+          }
+        </script>
         <div
-          class="preview-pair mx-auto flex w-fit max-w-full flex-wrap justify-center gap-8 px-6 py-4"
+          class="preview-gallery mx-auto grid w-fit grid-cols-1 gap-8 px-6 py-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          <div class="flex shrink-0 flex-col items-center gap-4" data-enter>
-            <PhoneFrame
-              src="/mockup-client-list.png"
-              alt="Client list screen with filter tabs for Prenatal, Postpartum, and Out of Care"
-            />
-            <p class="text-sm font-medium text-primary-foreground/80">
-              Client register
-            </p>
-          </div>
-
-          <div class="flex shrink-0 flex-col items-center gap-4" data-enter>
-            <PhoneFrame
-              src="/mockup-client-detail.png"
-              alt="Client detail view showing identity, clinical stats, and partner information"
-            />
-            <p class="text-sm font-medium text-primary-foreground/80">
-              Client detail
-            </p>
-          </div>
+          {
+            screenshots.map(({ src, alt, caption }) => (
+              <figure class="flex flex-col items-center gap-4" data-enter>
+                <PhoneFrame src={src} alt={alt} />
+                <figcaption class="text-sm font-medium text-primary-foreground/80">
+                  {caption}
+                </figcaption>
+              </figure>
+            ))
+          }
         </div>
       </div>
     </section>
@@ -414,20 +435,24 @@ const faqs = [
         var(--entry-delay) backwards;
     }
 
-    .preview-pair > .in-view {
+    :global(.gallery-motion) > .preview-gallery > figure:not(.in-view) {
+      opacity: 0;
+    }
+
+    .preview-gallery > .in-view {
       --slide-from: -34%;
       --tilt-from: -13deg;
       transform-origin: center 80%;
       animation: spread-preview 1.7s cubic-bezier(0.16, 0.78, 0.22, 1) backwards;
     }
 
-    .preview-pair > .in-view:nth-child(2) {
+    .preview-gallery > .in-view:nth-child(even) {
       --slide-from: 34%;
       --tilt-from: 13deg;
     }
 
     @media (min-width: 40rem) {
-      .preview-pair > .in-view:nth-child(2) {
+      .preview-gallery > .in-view:nth-child(even) {
         animation-delay: 220ms;
       }
     }
