@@ -78,8 +78,8 @@ Screens at the root stack level (outside tabs) are pushed over the tab bar:
 | `clients/[id]/edit`            | Full-screen client edit form                        |
 | `clients/[id]/notes/new`       | Full-screen note creation form                      |
 | `clients/[id]/notes/[noteId]`  | Full-screen note editing form                       |
-| `clients/[id]/babies/new`      | Full-screen baby-record creation form               |
-| `clients/[id]/babies/[babyId]` | Full-screen baby-record viewing and editing form    |
+| `clients/[id]/pregnancies/new`      | Full-screen pregnancy-record creation form               |
+| `clients/[id]/pregnancies/[pregnancyId]` | Full-screen pregnancy-record viewing and editing form    |
 | `clients/new`                  | Add client form                                     |
 | `settings`                     | Settings screen                                     |
 
@@ -121,8 +121,8 @@ omit the headers while retaining alphabetical order.
 Client rows are runtime-validated before display. A database or validation failure replaces the list with an in-place
 error state and Retry action rather than rendering malformed records.
 
-Client rows show available pregnancy and clinical details. When neither is recorded, the row displays
-"No clinical details recorded" as a fallback so every client retains a supporting information line.
+Client rows show available pregnancy and clinical details. Derived G/P counts always provide a supporting information
+line, including G0P0 when no non-archived pregnancy records exist.
 
 **Client views** at the top of the screen are presented as horizontally scrollable tabs:
 
@@ -135,7 +135,7 @@ Each tab represents a full-width list page. Users can swipe horizontally between
 to that view; each page keeps its own independent vertical client-list scroll.
 
 **Search** — search icon in the header opens an inline search bar. The single field searches client, partner, and active
-baby-record names. Client and baby rows are loaded and runtime-validated together, so a failed or malformed related-data
+pregnancy-record names. Client and pregnancy rows are loaded and runtime-validated together, so a failed or malformed related-data
 query produces the same recoverable client-list error rather than incomplete search results.
 
 **Add client** — person+ icon in the header navigates to the Add Client form (pushed as a stack screen).
@@ -152,7 +152,11 @@ Each row displays:
 - **Status badge** — pill-shaped, uppercase: `PRENATAL`, `POSTPARTUM`, or `OUT OF CARE`
 - **Chevron** — right-rail affordance indicating drilldown
 
-Status is derived at query time (not stored):
+Status and date summaries use the latest non-archived pregnancy (see [`SCHEMA.md`](SCHEMA.md) for ordering).
+G/P is read-only: G counts non-archived pregnancies, and P counts those with an actual delivery date or live-birth/stillbirth
+outcome. With no records the display is G0P0. Client and pregnancy query results are validated before rendering.
+
+Status is derived at query time (not stored); `actual_delivery_date` below belongs to the selected pregnancy:
 
 | Condition                                              | Status      |
 | ------------------------------------------------------ | ----------- |
@@ -190,24 +194,27 @@ Grouped sections with labeled field pairs in a two-column grid. Should include a
 Moving an active client out of care requires confirmation; returning a client to care is immediate. The switch is
 disabled while saving, reflects the newly derived status after success, and retains its stored value after failure.
 
-#### Tab 2 — Babies
+#### Tab 2 — Pregnancies
 
-A newest-first list of the client's active baby records. Records may describe a live birth, miscarriage, stillbirth, or
-an outcome that has not been specified. Copy remains neutral: an unnamed row is titled **Baby record**, dates are labelled
+A newest-first list of the client's non-archived pregnancy records. One row represents one pregnancy and at most one baby;
+twins/multiple births are not supported yet. Existing create/view/edit/delete flows use
+`/clients/[id]/pregnancies/new` and `/clients/[id]/pregnancies/[pregnancyId]`. Records may describe a live birth, miscarriage, stillbirth, or
+an outcome that has not been specified. Copy remains neutral: an unnamed row is titled **Pregnancy record**, dates are labelled
 **Birth date**, **Loss date**, or **Event date** according to outcome, and unspecified outcomes display **Not specified**.
+The pregnancy form also edits estimated/actual delivery dates, delivery method, and tear degree.
 Age in calendar days is shown only for live-birth records with an event date.
 
 Each row always shows its creation time and outcome, then omits any absent optional details. Available details include the
-appropriately labelled event date, live-birth age, sex, weight in grams, gestational weeks/days, blood
+estimated and actual delivery dates, appropriately labelled event date, live-birth age, sex, weight in grams, gestational weeks/days, blood
 type, feeding type, and a short multi-line risk-factor preview. Tapping a row opens the full-screen combined view/edit
-form. **Add baby** opens the full-screen create form. The tab loads lazily the first time it is selected and reuses that
-data when swiping between detail tabs. A successful baby create, edit, or deletion marks the records stale so they refresh
-when returning to Client Detail. Queries interrupted by leaving the page restart when the Babies tab becomes active and
+form. **Add pregnancy** opens the full-screen create form. The tab loads lazily the first time it is selected and reuses that
+data when swiping between detail tabs. A successful pregnancy create, edit, or deletion marks the records stale so they refresh
+when returning to Client Detail. Queries interrupted by leaving the page restart when the Pregnancies tab becomes active and
 focused again. The selected tab remains in place. Loading, empty, malformed-data, and database-failure
 states are handled in place, with Retry available after failures.
 
-All baby-record fields are optional, so a blank record can be saved and identified by its creation time. The create/edit
-form groups record, pregnancy, and optional clinical details. Event dates cannot be in the future. Gestational age is
+All pregnancy-record fields are optional, so a blank record can be saved and identified by its creation time. The create/edit
+form groups pregnancy/delivery, baby, birth, and optional clinical details. Event dates and actual delivery dates cannot be in the future. Gestational age is
 entered as non-negative whole weeks plus 0–6 days and stored as total days. Weight is stored as rounded whole grams. A
 non-persisted Grams/lb-oz toggle starts on Grams each time the form opens; switching units preserves the canonical weight,
 and pounds/ounces entry accepts non-negative pounds with ounces below 16. Converted display ounces use one decimal place
@@ -216,9 +223,9 @@ An ounces entry ending in a decimal point (for example, `7.`) saves its whole-nu
 Invalid weights block saving, with the validation error shown beside the grams or pounds input according to the selected unit.
 
 Creation first confirms that the owning client still exists and is not archived. Editing, updating, and deletion scope
-every query by both client and baby IDs and exclude archived rows. Cancel, header back, Android back, and navigation
+every query by both client and pregnancy IDs and exclude archived rows. Cancel, header back, Android back, and navigation
 gestures protect dirty forms; mutations are locked against duplicate submissions. Failures retain entered values, while
-successful saves show a toast and return to the still-selected Babies tab. Delete is a confirmed soft deletion with no
+successful saves show a toast and return to the still-selected Pregnancies tab. Delete is a confirmed soft deletion with no
 restore or permanent-delete interface.
 
 #### Tab 3 — Notes
@@ -243,14 +250,14 @@ Pushed as a stack screen on top of the Client Detail modal when `EDIT` is tapped
 - Text, multiline, phone, numeric, native date, and segmented-choice controls match each field's data type
 - Only first and last name are required; all other nullable fields start unset and selected choices can be cleared
 - Date of birth and manual age are mutually exclusive, with age used only when the birth date is unknown
-- New-client entry excludes delivery outcome fields; actual delivery date, delivery method, and tear degree are recorded
-  through the birth workflow after delivery
+- Client create/edit forms exclude pregnancy dates, delivery method, tear degree, gravida, and parity. Dates and delivery
+  details belong to the pregnancy form; G/P is derived from recorded pregnancy history.
 - New clients are active by default; care status is changed later from the client record rather than during creation
 - Save updates only non-archived records, writes cleared optional fields as `NULL`, refreshes `updated_at`, and pops back
   so Client Detail reloads
 - Cancel, header back, Android back, and iOS navigation gestures protect dirty forms with a discard confirmation
 - An edit-only, single-row Delete Client action archives after confirmation by assigning the same timestamp to `deleted_at` and
-  `updated_at`. Related baby and note rows remain stored, unsaved edits are not saved, and navigation returns to Clients.
+  `updated_at`. Related pregnancy and note rows remain stored, unsaved edits are not saved, and navigation returns to Clients.
 - Validation and database failures retain entered values; successful edits and archives show app-wide toasts
 
 The same form is used for **Add Client** (reached from the client list header), with optional fields unset and active care

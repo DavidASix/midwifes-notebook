@@ -1,12 +1,12 @@
 # Database Schema
 
-Local SQLite database managed via `expo-sqlite` and Drizzle ORM. All schema changes are handled through Drizzle migrations run on app startup.
+Local SQLite database managed via `@op-engineering/op-sqlite` (SQLCipher) and Drizzle ORM. All schema changes are handled through Drizzle migrations run on app startup.
 
 ---
 
 ## Table: `clients`
 
-Primary record for each client. Partner details are embedded as prefixed columns. Client **status** is derived at query time — not stored — using `is_active` and `actual_delivery_date`:
+Primary record for each client. Partner details are embedded as prefixed columns. Client **status** is derived at query time — not stored — using `clients.is_active` and the latest non-archived pregnancy’s `actual_delivery_date`:
 
 | Condition                                              | Derived Status |
 | ------------------------------------------------------ | -------------- |
@@ -32,18 +32,10 @@ CREATE TABLE clients (
   date_of_birth           TEXT,                          -- ISO 8601 (YYYY-MM-DD); nullable if unknown
   age                     INTEGER,                       -- Only populated when date_of_birth is unavailable
 
-  -- Pregnancy
-  estimated_delivery_date TEXT,                          -- ISO 8601
-  actual_delivery_date    TEXT,                          -- ISO 8601; NULL until delivered
-  gravida                 INTEGER,                       -- Total pregnancies
-  parity                  INTEGER,                       -- Total deliveries
-
   -- Clinical
   blood_type              TEXT CHECK (blood_type IN ('A+','A-','B+','B-','AB+','AB-','O+','O-')),
   rh_status               TEXT CHECK (rh_status IN ('+','-')),
   gbs_status              TEXT CHECK (gbs_status IN ('+','-')),
-  delivery_method         TEXT CHECK (delivery_method IN ('SVD','AVD','C-Section')),
-  tear_degree             INTEGER CHECK (tear_degree IN (1, 2, 3, 4)),
   risk_factors            TEXT,                          -- Free text
 
   -- Partner
@@ -64,18 +56,25 @@ CREATE TABLE clients (
 
 ---
 
-## Table: `babies`
+## Table: `pregnancies`
 
-Zero or more baby records per client. A record may describe a live birth, miscarriage, stillbirth, or an unspecified
-outcome. **Age in days** is derived only for a live birth with an `event_date`; loss and unspecified outcomes never show
+Zero or more pregnancy records per client. Each row represents one pregnancy with optional details for a single baby.
+Twins and other multiple births are not supported yet, but may be supported in future. A record may describe an ongoing
+pregnancy, live birth, miscarriage, stillbirth, or an unspecified outcome. **Age in days** is derived only for a live birth with an `event_date`; loss and unspecified outcomes never show
 an age.
 
 ```sql
-CREATE TABLE babies (
+CREATE TABLE pregnancies (
   id                      INTEGER PRIMARY KEY AUTOINCREMENT,
   client_id               INTEGER NOT NULL REFERENCES clients (id),
 
-  -- Identity
+  -- Pregnancy and delivery
+  estimated_delivery_date TEXT,                          -- ISO 8601
+  actual_delivery_date    TEXT,                          -- ISO 8601; NULL until recorded
+  delivery_method         TEXT CHECK (delivery_method IN ('SVD','AVD','C-Section')),
+  tear_degree             INTEGER CHECK (tear_degree IN (1, 2, 3, 4)),
+
+  -- Baby identity
   name                    TEXT,
   sex                     TEXT CHECK (sex IN ('male', 'female', 'unknown')),
   event_date              TEXT,                          -- ISO 8601; birth, loss, or neutral event date
@@ -97,7 +96,7 @@ CREATE TABLE babies (
 );
 ```
 
-`birth_weight_grams` and `gestational_age_days` have `CHECK (value >= 0)` constraints. Baby fields other than
+`birth_weight_grams` and `gestational_age_days` have `CHECK (value >= 0)` constraints. Pregnancy fields other than
 `client_id` and the standard timestamps are independently nullable. The app validates rows at the SQLite boundary and
 accepts only valid, non-future ISO event dates, allowed enum values, and whole non-negative stored numeric values. Blank
 strings and cleared selections are normalized to SQL `NULL`.
@@ -105,6 +104,23 @@ strings and cleared selections are normalized to SQL `NULL`.
 Gestational age is edited as non-negative whole weeks plus 0–6 days and converted to total days for storage. Weight is
 stored as the nearest whole gram; the form can enter it in grams or pounds/ounces without persisting the selected unit.
 Pounds/ounces display uses ounces to one decimal place and carries a rounded 16.0 ounces into the next pound.
+
+
+Gravida and parity are derived from non-archived pregnancy records, not stored or edited on clients. Gravida counts all
+such records; parity counts records with an actual delivery date or a live-birth/stillbirth outcome. These are counts of
+recorded history only. No records means G0P0; no history is inferred from legacy counters.
+
+Client list/detail delivery summaries select the latest pregnancy by its actual delivery date, falling back to event
+date, estimated delivery date, then creation date. Recorded events take precedence over their earlier estimates.
+Ties use creation timestamp and ID, newest first. An active client with no
+pregnancy or no actual delivery date on that selected pregnancy keeps the existing Prenatal fallback. An inactive client
+is always Out of Care. `event_date` retains its birth/loss/neutral meaning; it is independently editable from the pregnancy’s
+actual delivery date.
+
+The `0004_pregnancies` migration preserves existing baby IDs and details as pregnancy records. It transfers client delivery
+fields to a matching event (or an undated, unspecified pregnancy); unmatched client delivery details become a separate
+pregnancy without inventing an outcome. Legacy counters are dropped. Archived records remain archived. The migration is
+included in the startup manifest; generating it does not apply it to a device.
 
 ---
 
@@ -148,10 +164,10 @@ CREATE TABLE settings (
 ## Notes
 
 - All dates are stored as **ISO 8601 text** (`YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS.sssZ`). SQLite has no native date type; text ISO 8601 sorts correctly and is compatible with Drizzle's date helpers.
-- `deleted_at` soft deletes are used on `clients`, `babies`, and `notes`. Normal list, detail, and edit queries filter
+- `deleted_at` soft deletes are used on `clients`, `pregnancies`, and `notes`. Normal list, detail, and edit queries filter
   `WHERE deleted_at IS NULL` by default.
 - Existing client mutations explicitly set `updated_at` to the current ISO timestamp. Archiving sets `deleted_at` and
-  `updated_at` to the same timestamp without deleting related baby or note rows. Permanent deletion and restore UI are
+  `updated_at` to the same timestamp without deleting related pregnancy or note rows. Permanent deletion and restore UI are
   outside the current lifecycle.
 - Client mutations target `WHERE id = ? AND deleted_at IS NULL`; returned rows are runtime-validated before success.
   Cleared nullable edit fields are written as SQL `NULL`.

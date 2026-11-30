@@ -32,7 +32,7 @@ key is stored here in both lock modes; it is never stored in AsyncStorage.
 ### SQLite
 
 The encrypted `midwifes_notebook.db` file contains the app's local records,
-including clients, babies, notes, and database-backed settings.
+including clients, pregnancies, notes, and database-backed settings.
 
 ## Biometric/PIN Lock
 

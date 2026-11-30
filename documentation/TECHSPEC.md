@@ -80,7 +80,7 @@ Navigation is handled by **Expo Router** (file-system based routing, built on Re
 
 ### Local Database
 
-**`expo-sqlite`** (v14+) is used for local on-device storage. It provides a modern async API and integrates directly with Drizzle ORM.
+**`@op-engineering/op-sqlite`** with SQLCipher is used for encrypted on-device storage through Drizzle’s op-sqlite adapter.
 
 **Drizzle ORM** is used as the database interface layer:
 
@@ -90,8 +90,9 @@ Navigation is handled by **Expo Router** (file-system based routing, built on Re
 - Generated mobile migrations live in `apps/mobile/drizzle`. Its `migrations.js` manifest must statically import every generated SQL file so Metro can bundle them.
 - `expo-drizzle-studio-plugin` is available for inspecting the database in Expo DevTools during development
 
-Development database resets use a fixed-seed `@faker-js/faker` generator to add zero to three representative baby
-records for every seeded client. Keeping the Faker seed stable makes local UI states reproducible across reloads.
+Development database resets seed clients separately from their pregnancy histories. The pregnancy seed provides ongoing,
+delivered, and loss records with deterministic dates and fixed-seed `@faker-js/faker` baby details. Delivery fields live on
+pregnancies; G/P and client delivery summaries are derived from these records. Each pregnancy currently supports one baby.
 
 **Zod** provides runtime validation at untyped boundaries. Database row schemas are generated from Drizzle definitions
 with **`drizzle-zod`** and refined for formats or SQLite constraints that Drizzle cannot express in its inferred runtime
