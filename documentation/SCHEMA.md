@@ -10,8 +10,10 @@ The [Drizzle schema](../apps/mobile/src/db/schema/) defines columns, constraints
 
 ## Client summaries
 
-[withPregnancySummary](../apps/mobile/src/lib/client-pregnancies.ts) uses non-archived records. Gravida counts pregnancies. Parity counts records with an actual delivery date or a live-birth or stillbirth outcome. An empty history yields G0P0.
+[withPregnancySummary](../apps/mobile/src/lib/client-pregnancies.ts) uses non-archived records. Gravida counts pregnancies. Parity counts records with an actual delivery date or an outcome of live birth, stillbirth or delivery with unknown outcome. An empty history yields G0P0.
 
-For each pregnancy, choose the first available date in this order — actual delivery, event, estimated delivery, creation. The newest such date supplies the client summary, with ties broken by creation timestamp then ID, newest first. Inactive clients are Out of Care. Active clients are Postpartum if the selected pregnancy has an actual delivery date and Prenatal otherwise.
+Pregnancies entered through client G/P totals have `from_counts` set. They contribute to G/P immediately. Changing an individual pregnancy clears this flag and includes the record in clinical summary selection. Count-only entries without a reported delivery retain an unconfirmed status. A recorded outcome, event date or actual delivery date closes a pregnancy.
+
+For each individually documented pregnancy, choose the first available date in this order — actual delivery, event, estimated delivery, creation. The newest such date supplies the client summary, with ties broken by creation timestamp then ID, newest first. The selected documented record shows a Current pregnancy badge when it is open and has an estimated delivery date. Other open documented records show Status unconfirmed. Inactive clients are Out of Care. Active clients are Postpartum if the selected pregnancy has an actual delivery date and Prenatal otherwise.
 
 The [pregnancy migration](../apps/mobile/drizzle/0004_pregnancies.sql) preserves legacy IDs and archival state. It transfers client delivery details to a matching pregnancy or creates a separate record for unmatched details. Legacy G/P counters supply no inferred history.
