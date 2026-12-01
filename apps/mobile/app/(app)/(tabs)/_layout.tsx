@@ -7,7 +7,6 @@ import {
 } from "lucide-react-native";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize, screenOptions } from "@/lib/themes";
-import { HeaderRightButton as CalendarHeaderRight } from "./calendar";
 import { HeaderRightButton as StatisticsHeaderRight } from "./statistics";
 
 export default function TabsLayout() {
@@ -54,7 +53,6 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <CalendarDays color={color} size={size} />
           ),
-          headerRight: () => <CalendarHeaderRight />,
         }}
       />
       <Tabs.Screen

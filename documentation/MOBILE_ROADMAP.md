@@ -1,10 +1,9 @@
 # Mobile roadmap
 
-See the [product specification](MOBILE_APP.md) for screen behavior. The Calendar and Statistics tabs are placeholders.
+See the [product specification](MOBILE_APP.md) for screen behavior. The Statistics tab is a placeholder.
 
 ## Feature work and open decisions
 
-- Build the continuous calendar and day-detail sheet. Support multiple events per day and refresh after record edits.
 - Choose statistics and define the denominator and missing-data treatment for each rate.
 - Persist theme choice. Decide on system appearance, accessible accent choices, and how optional mailing-list enrollment works offline. Allow onboarding review without resetting security preferences.
 - Decide whether to offer archive restoration, guided delivery entry or a reminder for baby details. Multiple births require a change to the one-baby-per-pregnancy model.

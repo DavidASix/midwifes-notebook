@@ -43,17 +43,15 @@ Enter whole, non-negative weeks and 0–6 days. One empty age component counts a
 
 ## Planned screens
 
-Calendar and Statistics currently contain placeholders.
+Statistics currently contains a placeholder.
 
 ### Calendar Screen
 
-A full-screen, vertically scrolling calendar. Scrolling is continuous — no month pagination.
+Calendar opens at today with continuous vertical month scrolling. Swipe horizontally or tap the underlined tab row to switch between Calendar and the chronological Agenda. The underline and label colors follow the horizontal swipe. Both pages scroll vertically. Both views share an In care / All clients filter. Its highlight slides to the selected option. In care is selected by default. Archived records are excluded.
 
-- **Always opens at today's date**
-- Each day cell shows event indicators for:
-  - Upcoming EDDs (prenatal clients)
-  - Past delivery dates (postpartum clients)
-- Tapping a date opens a **modal** listing all events on that day, with each event linking to the relevant client's detail sheet
+Each client contributes up to one pregnancy result from the pregnancy selected for the client summary. Show actual delivery first, then the recorded birth, loss or event date, then the estimated due date for an open pregnancy. Recorded client birthdays recur annually, with February 29 observed on February 28 in other years.
+
+Screen readers announce empty dates as text and marked dates as buttons with an event count. Tapping a marked day opens its events in a bottom sheet. Tapping an agenda entry opens that event. View client opens Client Detail. View pregnancy opens its Pregnancies tab at the linked record. Returning refreshes the calendar after edits.
 
 ### Statistics Screen
 
