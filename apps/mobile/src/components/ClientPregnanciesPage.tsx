@@ -1,6 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
+import {
+  BottomSheetScrollView,
+  type BottomSheetScrollViewMethods,
+} from "@gorhom/bottom-sheet";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { router, useFocusEffect } from "expo-router";
 import { Baby, ChevronRight, Plus } from "lucide-react-native";
@@ -45,21 +48,27 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
+type ClientPregnanciesPageProps = {
+  active: boolean;
+  clientId: number;
+  width: number;
+  targetId?: number | null;
+};
+
 /** Loads and displays one client's active pregnancy records inside Client Detail. */
 export function ClientPregnanciesPage({
   active,
   clientId,
   width,
-}: {
-  active: boolean;
-  clientId: number;
-  width: number;
-}) {
+  targetId,
+}: ClientPregnanciesPageProps) {
   // Hooks
   const styles = useStyles();
   const theme = useTheme();
 
   // Refs for lifecycle management
+  const scrollRef = useRef<BottomSheetScrollViewMethods>(null);
+  const lastTarget = useRef<number | null>(null);
   const requestVersion = useRef(0);
   const lastRequestedRevision = useRef<number | null>(null);
 
@@ -120,6 +129,7 @@ export function ClientPregnanciesPage({
       : undefined;
   return (
     <BottomSheetScrollView
+      ref={scrollRef}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
       style={{ width }}
@@ -170,12 +180,13 @@ export function ClientPregnanciesPage({
         </View>
       )}
       {loadState.status === "loaded" && loadState.pregnancies.length > 0 && (
-        <View style={styles.list}>
+        <>
+          <View style={styles.list} />
           {loadState.pregnancies.map((pregnancy) => {
             const isCurrent = pregnancy.id === current?.id;
             const status = formatPregnancyStatus(pregnancy, isCurrent);
             const age = getBabyAgeInDays(pregnancy);
-            return (
+            const card = (
               <Button
                 accessibilityLabel={`Open ${pregnancy.name || "pregnancy record"}, ${status}`}
                 key={pregnancy.id}
@@ -275,8 +286,24 @@ export function ClientPregnanciesPage({
                 <ChevronRight color={theme.mutedForeground} size={20} />
               </Button>
             );
+            if (pregnancy.id !== targetId) return card;
+            return (
+              <View
+                key={pregnancy.id}
+                onLayout={({ nativeEvent }) => {
+                  if (lastTarget.current === targetId) return;
+                  lastTarget.current = targetId;
+                  scrollRef.current?.scrollTo({
+                    y: nativeEvent.layout.y,
+                    animated: false,
+                  });
+                }}
+              >
+                {card}
+              </View>
+            );
           })}
-        </View>
+        </>
       )}
     </BottomSheetScrollView>
   );

@@ -18,6 +18,7 @@ import {
   getClientFullName,
   type ClientRecord,
 } from "@/lib/client-detail";
+import { parsePositiveIntegerRouteParam } from "@/lib/route-params";
 import { makeStyles } from "@/lib/make-styles";
 import { fontFamilies, fontSize } from "@/lib/themes";
 
@@ -281,7 +282,10 @@ export function ClientDetailContent({
   const styles = useStyles();
 
   // One-time tab request from the route
-  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  const { tab, pregnancyId } = useLocalSearchParams<{
+    tab?: string;
+    pregnancyId?: string;
+  }>();
 
   // Pager ref
   const pagerRef = useRef<FlatList<ClientDetailTab>>(null);
@@ -415,6 +419,7 @@ export function ClientDetailContent({
                 return (
                   <ClientPregnanciesPage
                     active={selectedTab === "pregnancies"}
+                    targetId={parsePositiveIntegerRouteParam(pregnancyId)}
                     clientId={client.id}
                     width={pageWidth}
                   />

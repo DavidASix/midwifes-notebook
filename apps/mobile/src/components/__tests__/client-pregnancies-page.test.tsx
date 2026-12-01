@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable } from "react-native";
+import { Pressable, ScrollView } from "react-native";
 
 import { ClientPregnanciesPage } from "@/components/ClientPregnanciesPage";
 import type { PregnancyRecord } from "@/db/schema";
@@ -121,6 +121,25 @@ describe("ClientPregnanciesPage", () => {
     expect(screen.getByText(/Monitor bilirubin/).props.numberOfLines).toBe(3);
     fireEvent.press(screen.getByLabelText("Open Robin, Completed"));
     expect(mockRouter.push).toHaveBeenCalledWith("/clients/3/pregnancies/8");
+  });
+
+  it("scrolls to the linked record once its position is measured", async () => {
+    mockOrderBy.mockResolvedValue([
+      makePregnancy({ id: 9, name: "First" }),
+      makePregnancy({ id: 8, name: "Target" }),
+    ]);
+    renderWithTheme(
+      <ClientPregnanciesPage active clientId={3} width={320} targetId={8} />,
+    );
+    const target = await screen.findByText("Target");
+    const scroll = jest.spyOn(
+      screen.UNSAFE_getByType(ScrollView).instance,
+      "scrollTo",
+    );
+    fireEvent(target, "layout", { nativeEvent: { layout: { y: 840 } } });
+    expect(scroll).toHaveBeenCalledWith({ y: 840, animated: false });
+    fireEvent(target, "layout", { nativeEvent: { layout: { y: 840 } } });
+    expect(scroll).toHaveBeenCalledTimes(1);
   });
 
   it("uses a neutral fallback for a blank record", async () => {
