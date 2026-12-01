@@ -1,12 +1,9 @@
-import {
-  ArrowBigLeft,
-  CalendarDays,
-  type LucideIcon,
-} from "lucide-react-native";
-import { View } from "react-native";
+import { ChevronLeft, type LucideIcon } from "lucide-react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { fontFamilies } from "@/lib/themes";
 import { makeStyles } from "@/lib/make-styles";
 
 type HeaderAction = {
@@ -25,25 +22,38 @@ type PageHeaderProps = {
 
 export function PageHeader({
   title,
-  dateLabel,
+  dateLabel: label,
   backButton,
   buttons,
 }: PageHeaderProps) {
   const styles = useStyles();
+  const { fontScale } = useWindowDimensions();
+  // Reserve the label and title space on every page, including at larger text sizes.
+  const height = 28 + Math.ceil(60 * Math.max(1, fontScale));
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
-      <View style={styles.card}>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
+      <View style={[styles.container, { height }]}>
         {backButton && (
-          <HeaderButton icon={ArrowBigLeft} label="Back" {...backButton} />
+          <HeaderButton
+            icon={ChevronLeft}
+            strokeWidth={2}
+            label="Back"
+            {...backButton}
+          />
         )}
         <View style={styles.heading}>
-          {dateLabel && (
-            <View style={styles.dateLine}>
-              <CalendarDays size={15} color={styles.date.color} />
-              <Text style={styles.date}>{dateLabel}</Text>
-            </View>
+          {label && (
+            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.label}>
+              {label}
+            </Text>
           )}
-          <Text header accessibilityRole="header" style={styles.title}>
+          <Text
+            header
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            accessibilityRole="header"
+            style={styles.title}
+          >
             {title}
           </Text>
         </View>
@@ -55,7 +65,13 @@ export function PageHeader({
   );
 }
 
-function HeaderButton({ label, icon: Icon, onPress, disabled }: HeaderAction) {
+function HeaderButton({
+  label,
+  icon: Icon,
+  onPress,
+  disabled,
+  strokeWidth = 2,
+}: HeaderAction & { strokeWidth?: number }) {
   const styles = useStyles();
   return (
     <Button
@@ -66,35 +82,34 @@ function HeaderButton({ label, icon: Icon, onPress, disabled }: HeaderAction) {
       variant="ghost"
       style={styles.button}
     >
-      <Icon size={24} color={styles.title.color} />
+      <Icon size={24} strokeWidth={strokeWidth} color={styles.icon.color} />
     </Button>
   );
 }
 
 const useStyles = makeStyles((theme) => ({
+  safeArea: { backgroundColor: theme.background },
   container: {
-    paddingHorizontal: 14,
-    paddingTop: 14,
-    paddingBottom: 10,
-    backgroundColor: theme.background,
-  },
-  card: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 22,
+    paddingHorizontal: 20,
     paddingVertical: 14,
-    borderRadius: 20,
-    backgroundColor: theme.primary,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.border,
   },
-  heading: { flex: 1 },
+  heading: { flex: 1, gap: 4 },
   button: { width: 44 },
-  dateLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginBottom: 3,
+  icon: { color: theme.primary },
+  label: {
+    includeFontPadding: false,
+    fontSize: 13,
+    color: theme.mutedForeground,
   },
-  date: { fontSize: 13, color: theme.primaryForeground },
-  title: { fontSize: 38, color: theme.primaryForeground },
+  title: {
+    fontFamily: fontFamilies.heading.bold,
+    fontSize: 32,
+    includeFontPadding: false,
+    color: theme.foreground,
+  },
 }));
