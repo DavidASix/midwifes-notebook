@@ -53,26 +53,34 @@ type ClientFormProps = {
 /** Selects the keyboard-aware scroll primitive required by the form's route presentation. */
 function FormScroll({
   children,
+  header,
   presentation,
 }: {
   children: React.ReactNode;
+  header?: React.ReactNode;
   presentation: ClientFormProps["presentation"];
 }) {
   const styles = useStyles();
   const props = {
     bottomOffset: 12,
-    contentContainerStyle: styles.content,
     keyboardDismissMode: "on-drag" as const,
     keyboardShouldPersistTaps: "handled" as const,
     style: styles.container,
   };
 
+  const content = (
+    <>
+      {header}
+      <View style={styles.content}>{children}</View>
+    </>
+  );
+
   return presentation === "bottom-sheet" ? (
     <BottomSheetKeyboardAwareScrollView {...props}>
-      {children}
+      {content}
     </BottomSheetKeyboardAwareScrollView>
   ) : (
-    <KeyboardAwareScrollView {...props}>{children}</KeyboardAwareScrollView>
+    <KeyboardAwareScrollView {...props}>{content}</KeyboardAwareScrollView>
   );
 }
 
@@ -161,15 +169,17 @@ export function ClientForm({
 
   return (
     <>
-      <FormScroll presentation={presentation}>
-        {mode === "create" && (
-          <SheetHeader
-            variant="intro"
-            title="Begin with the essentials."
-            description="Only a first and last name are required. Everything else can be added now or later."
-          />
-        )}
-
+      <FormScroll
+        presentation={presentation}
+        header={
+          mode === "create" && (
+            <SheetHeader
+              title="Begin with the essentials."
+              description="Only a first and last name are required. Everything else can be added now or later."
+            />
+          )
+        }
+      >
         <FormSection
           description="Names and ways to get in touch"
           icon={<UserRound color={theme.primary} size={20} />}

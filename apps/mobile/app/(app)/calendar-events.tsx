@@ -68,47 +68,49 @@ function EventDetails({
     ? events.filter((event) => event.id === eventId)
     : events;
   return (
-    <BottomSheetScrollView contentContainerStyle={styles.content}>
+    <BottomSheetScrollView>
       <SheetHeader
-        variant="date"
         title={fromIsoDate(date).toLocaleDateString(undefined, {
           dateStyle: "full",
         })}
+        description={`${events.length} ${events.length === 1 ? "event" : "events"} on this day`}
       />
-      {selected.length === 0 && <Text>No events to show for this date.</Text>}
-      {selected.map((event) => (
-        <View key={event.id} style={styles.event}>
-          <Text header style={styles.name}>
-            {event.clientName}
-          </Text>
-          <Text>{event.label}</Text>
-          <View style={styles.links}>
-            <Button
-              title="View client"
-              size="compact"
-              variant="secondary"
-              onPress={() => router.push(`/clients/${event.clientId}`)}
-            />
-            {event.pregnancyId && (
+      <View style={styles.content}>
+        {selected.length === 0 && <Text>No events to show for this date.</Text>}
+        {selected.map((event) => (
+          <View key={event.id} style={styles.event}>
+            <Text header style={styles.name}>
+              {event.clientName}
+            </Text>
+            <Text>{event.label}</Text>
+            <View style={styles.links}>
               <Button
-                title="View pregnancy"
+                title="View client"
                 size="compact"
                 variant="secondary"
-                onPress={() =>
-                  router.push({
-                    pathname: "/clients/[id]",
-                    params: {
-                      id: event.clientId,
-                      tab: "pregnancies",
-                      pregnancyId: event.pregnancyId,
-                    },
-                  })
-                }
+                onPress={() => router.push(`/clients/${event.clientId}`)}
               />
-            )}
+              {event.pregnancyId && (
+                <Button
+                  title="View pregnancy"
+                  size="compact"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/clients/[id]",
+                      params: {
+                        id: event.clientId,
+                        tab: "pregnancies",
+                        pregnancyId: event.pregnancyId,
+                      },
+                    })
+                  }
+                />
+              )}
+            </View>
           </View>
-        </View>
-      ))}
+        ))}
+      </View>
     </BottomSheetScrollView>
   );
 }

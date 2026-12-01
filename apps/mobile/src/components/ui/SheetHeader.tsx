@@ -1,113 +1,112 @@
-import { Pencil, X } from "lucide-react-native";
-import { View } from "react-native";
+import { X, type LucideIcon } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { makeStyles } from "@/lib/make-styles";
-import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize } from "@/lib/themes";
 
-type SheetHeaderProps =
-  | {
-      variant: "details";
-      title: string;
-      onClose: () => void;
-      onEdit?: () => void;
-    }
-  | { variant: "intro"; title: string; description: string }
-  | { variant: "date"; title: string };
+type SheetAction = {
+  label: string;
+  icon: LucideIcon;
+  text?: string;
+  onPress: () => void;
+  disabled?: boolean;
+};
 
-export function SheetHeader(props: SheetHeaderProps) {
+type SheetHeaderProps = {
+  title: string;
+  description?: string;
+  closeButton?: Pick<SheetAction, "label" | "onPress">;
+  buttons?: SheetAction[];
+};
+
+export function SheetHeader({
+  title,
+  description,
+  closeButton,
+  buttons,
+}: SheetHeaderProps) {
   const styles = useStyles();
-  const theme = useTheme();
-  switch (props.variant) {
-    case "date":
-      return (
-        <Text header accessibilityRole="header" style={styles.dateTitle}>
-          {props.title}
+  const hasActions = Boolean(closeButton || buttons?.length);
+  return (
+    <View
+      style={[styles.container, hasActions ? styles.actionRow : styles.intro]}
+    >
+      {closeButton && <SheetActionButton icon={X} {...closeButton} />}
+      <View style={styles.heading}>
+        <Text
+          header
+          accessibilityRole="header"
+          numberOfLines={hasActions ? 1 : undefined}
+          style={[styles.title]}
+        >
+          {title}
         </Text>
-      );
-    case "intro":
-      return (
-        <View style={styles.intro}>
-          <Text header style={styles.introTitle}>
-            {props.title}
-          </Text>
-          <Text style={styles.introCopy}>{props.description}</Text>
-        </View>
-      );
-    case "details":
-      return (
-        <View style={styles.header}>
-          <Button
-            accessibilityLabel="Close client details"
-            onPress={props.onClose}
-            size="bare"
-            style={styles.headerButton}
-            variant="ghost"
-          >
-            <X color={theme.primary} size={24} />
-          </Button>
-          <Text header numberOfLines={1} style={styles.title}>
-            {props.title}
-          </Text>
-          <Button
-            accessibilityLabel="Edit client"
-            disabled={!props.onEdit}
-            onPress={props.onEdit}
-            size="bare"
-            style={styles.editButton}
-            variant="ghost"
-          >
-            <Pencil color={theme.primary} size={16} />
-            <Text style={styles.editLabel}>Edit</Text>
-          </Button>
-        </View>
-      );
-  }
+        {description && <Text style={styles.description}>{description}</Text>}
+      </View>
+      {buttons?.map((button) => (
+        <SheetActionButton key={button.label} {...button} />
+      ))}
+    </View>
+  );
+}
+
+function SheetActionButton({
+  label,
+  icon: Icon,
+  text,
+  onPress,
+  disabled,
+}: SheetAction) {
+  const styles = useStyles();
+  return (
+    <Button
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      size="bare"
+      variant="ghost"
+      style={text ? styles.labeledButton : styles.button}
+    >
+      <Icon size={text ? 16 : 24} strokeWidth={2} color={styles.icon.color} />
+      {text && <Text style={styles.buttonLabel}>{text}</Text>}
+    </Button>
+  );
 }
 
 const useStyles = makeStyles((theme) => ({
-  header: {
-    minHeight: 56,
-    paddingHorizontal: 10,
+  container: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
   },
-  headerButton: {
-    width: 44,
+  actionRow: { minHeight: 56, paddingHorizontal: 10, gap: 8 },
+  intro: {
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.border,
   },
-  title: {
-    flex: 1,
-    color: theme.foreground,
-    fontFamily: fontFamilies.heading.bold,
-    fontSize: fontSize.xl,
-    textAlign: "center",
-  },
-  editButton: {
-    width: 58,
-    flexDirection: "row",
-    gap: 5,
-  },
-  editLabel: {
+  button: { width: 44 },
+  labeledButton: { minWidth: 58, flexDirection: "row", gap: 5 },
+  buttonLabel: {
     color: theme.primary,
     fontFamily: fontFamilies.base.bold,
     fontSize: fontSize.xs,
     textTransform: "uppercase",
   },
-  intro: {
-    paddingHorizontal: 4,
-    gap: 5,
-  },
-  introTitle: {
-    color: theme.primary,
+  icon: { color: theme.primary },
+  heading: { flex: 1, gap: 4 },
+  title: {
+    color: theme.foreground,
     fontFamily: fontFamilies.heading.bold,
-    fontSize: fontSize["2xl"],
+    fontSize: fontSize.xl,
+    textAlign: "center",
+    includeFontPadding: true,
   },
-  introCopy: {
+  description: {
     color: theme.mutedForeground,
     fontSize: fontSize.md,
+    textAlign: "center",
     lineHeight: 22,
   },
-  dateTitle: { fontSize: 26, color: theme.primary },
 }));

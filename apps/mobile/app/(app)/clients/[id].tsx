@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { and, eq, isNull } from "drizzle-orm";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Pencil } from "lucide-react-native";
 import { SheetHeader } from "@/components/ui/SheetHeader";
 
 import { ClientDetailContent } from "@/components/ClientDetailContent";
@@ -186,14 +187,20 @@ export default function ClientDetailScreen() {
     <SlideUpScreen controller={sheet}>
       <View style={styles.container}>
         <SheetHeader
-          variant="details"
           title={title}
-          onClose={sheet.requestDismiss}
-          onEdit={
-            loadState.status === "loaded"
-              ? () => router.push(`/clients/${clientId}/edit`)
-              : undefined
-          }
+          closeButton={{
+            label: "Close client details",
+            onPress: sheet.requestDismiss,
+          }}
+          buttons={[
+            {
+              label: "Edit client",
+              text: "Edit",
+              icon: Pencil,
+              disabled: loadState.status !== "loaded",
+              onPress: () => router.push(`/clients/${clientId}/edit`),
+            },
+          ]}
         />
 
         {loadState.status === "loading" && (
