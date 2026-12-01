@@ -8,7 +8,7 @@ export default function StatisticsScreen() {
   return (
     <View style={styles.container}>
       <Tabs.Screen
-        options={pageHeaderOptions("Statistics", "Your practice", [
+        options={pageHeaderOptions("Statistics", "By the numbers", [
           {
             label: "Settings",
             icon: Settings,

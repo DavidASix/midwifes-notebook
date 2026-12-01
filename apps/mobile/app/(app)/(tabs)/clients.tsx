@@ -51,7 +51,7 @@ export default function ClientsScreen() {
   const { width: pageWidth } = useWindowDimensions();
   const styles = useStyles();
   const pagerRef = useRef<FlatList<ClientView>>(null);
-  const [data, setData] = useState<ClientRecord[]>([]);
+  const [data, setData] = useState<ClientRecord[]>();
   const [pregnancyNamesByClient, setPregnancyNamesByClient] = useState<
     Map<number, string[]>
   >(new Map());
@@ -107,7 +107,7 @@ export default function ClientsScreen() {
       clientStatusFilters.map((filter) => ({
         filter,
         sections: groupClientsByLastName(
-          data.filter((client) =>
+          (data ?? []).filter((client) =>
             isClientVisible(
               client,
               query,
@@ -119,6 +119,11 @@ export default function ClientsScreen() {
       })),
     [pregnancyNamesByClient, data, query],
   );
+
+  const headerLabel =
+    data && !hasLoadError
+      ? `${data.length} ${data.length === 1 ? "Client" : "Clients"}, ${data.filter((client) => client.isActive).length} in care`
+      : undefined;
 
   function selectStatusFilter(filter: ClientStatusFilter) {
     setStatusFilter(filter);
@@ -136,7 +141,7 @@ export default function ClientsScreen() {
   return (
     <View style={styles.container}>
       <Tabs.Screen
-        options={pageHeaderOptions("Clients", "Your practice", [
+        options={pageHeaderOptions("Clients", headerLabel, [
           {
             label: "Search clients",
             icon: Search,

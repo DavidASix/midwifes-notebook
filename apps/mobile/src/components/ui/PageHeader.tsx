@@ -23,7 +23,7 @@ type PageHeaderProps = {
 
 export function pageHeaderOptions(
   title: string,
-  label: string,
+  label?: string,
   buttons?: HeaderAction[],
 ) {
   return {

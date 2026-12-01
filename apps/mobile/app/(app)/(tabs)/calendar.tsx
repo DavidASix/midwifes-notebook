@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { StateView } from "@/components/ui/StateView";
 import { Text } from "@/components/ui/Text";
+import { useLocalDate } from "@/hooks/useLocalDate";
 import { useCalendarEvents } from "@/hooks/useCalendarEvents";
 import {
   calendarMarkerColors,
@@ -104,7 +105,7 @@ export default function CalendarScreen() {
 
   // Component state
   const [pageWidth, setPageWidth] = useState(width);
-  const [today] = useState(() => toIsoDate(new Date()));
+  const today = useLocalDate();
   const [mode, setMode] = useState<CalendarView>("Calendar");
   const [careScope, setCareScope] = useState<CalendarCareScope>("in-care");
   const [anchor, setAnchor] = useState(today);
@@ -159,6 +160,18 @@ export default function CalendarScreen() {
     };
   }, [today]);
   const { events, failed, retry } = useCalendarEvents({ ...window, careScope });
+  const currentMonth = today.slice(0, 7);
+  const headerLabel = useMemo(() => {
+    if (!events) return undefined;
+    const count = events.filter((event) =>
+      event.date.startsWith(currentMonth),
+    ).length;
+    const month = fromIsoDate(currentMonth + "-01").toLocaleDateString(
+      undefined,
+      { month: "long" },
+    );
+    return `${count} ${count === 1 ? "Event" : "Events"} in ${month}`;
+  }, [events, currentMonth]);
   const sections = useMemo(() => {
     const days = new Map<string, CalendarEvent[]>();
     for (const event of events ?? []) {
@@ -316,7 +329,7 @@ export default function CalendarScreen() {
 
   return (
     <View style={styles.screen}>
-      <Tabs.Screen options={pageHeaderOptions("Calendar", "Your practice")} />
+      <Tabs.Screen options={pageHeaderOptions("Calendar", headerLabel)} />
       <View style={styles.toolbar}>
         <View style={styles.group} accessibilityRole="tablist">
           {views.map((view) => (
