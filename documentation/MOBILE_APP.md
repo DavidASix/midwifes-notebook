@@ -29,7 +29,7 @@ Settings currently offers device lock, manual Lock and a theme toggle. Planned o
 
 ## Tools
 
-At launch, Tools opens directly into **Pregnancy dating**. The title card shows the local reference date. The three modes share an input area, and Results fills the remaining space. The screen scrolls only when the content exceeds the available height. Under “What do you know?”, choose Due date (the default), Last period, or Gestational age. Only the selected input is editable. Switching inputs carries over the calculated value when available. Each derived value appears in its own read-only result card below the input. The gestational age result includes a 0–40 week scale for an ongoing pregnancy.
+At launch, Tools opens directly into **Pregnancy dating**. The shared page header shows the local reference date above the title. The three modes share an input area, and Results fills the remaining space. The screen scrolls only when the content exceeds the available height. Under “What do you know?”, choose Due date (the default), Last period, or Gestational age. Only the selected input is editable. Switching inputs carries over the calculated value when available. Each derived value appears in its own read-only result card below the input. The gestational age result includes a 0–40 week scale for an ongoing pregnancy.
 
 | Input | Calculation |
 | --- | --- |

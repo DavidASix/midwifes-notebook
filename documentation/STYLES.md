@@ -35,9 +35,12 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
 
 **Components**
 
-- Page headers use the rounded primary-color card and 38-point serif title from Tools. The shared
-  [PageHeader](../apps/mobile/src/components/ui/PageHeader.tsx) supports a leading back button, trailing action
-  buttons, and a date above the title on Tools.
+- Page headers use a 32-point bold Newsreader title directly on the page background, inset 20 points from the sides.
+  A hairline bottom border in the theme’s border color separates the header from the page content.
+  Every page reserves the same header height (88 points at default text size) with 14 points of vertical padding. The shared
+  [PageHeader](../apps/mobile/src/components/ui/PageHeader.tsx) uses a 24-point back chevron, trailing action
+  buttons in the primary color with 44-point touch targets, and a small muted context label 4 points above tab titles. Tools uses the reference date for its label.
+  Settings shows “Preferences” above its title. Other stack headers center the title vertically beside the Back button.
 - Sheet headings use [SheetHeader](../apps/mobile/src/components/ui/SheetHeader.tsx)
 - Status badges: pill-shaped, uppercase, small text, low-contrast fill
 - Bottom tab bar: icons and labels use `primary` for the selected tab and `mutedForeground` for inactive tabs.
