@@ -27,27 +27,23 @@ Preserve the selected detail tab after creating, editing or archiving a record. 
 
 Settings currently offers device lock, manual Lock and a theme toggle. Planned options include persistent appearance, accent color, mailing-list email and onboarding replay.
 
+## Tools
+
+At launch, Tools opens directly into **Pregnancy dating**. The title card shows the local reference date. The three modes share an input area, and Results fills the remaining space. The screen scrolls only when the content exceeds the available height. Under “What do you know?”, choose Due date (the default), Last period, or Gestational age. Only the selected input is editable. Switching inputs carries over the calculated value when available. Each derived value appears in its own read-only result card below the input. The gestational age result includes a 0–40 week scale for an ongoing pregnancy.
+
+| Input | Calculation |
+| --- | --- |
+| Estimated due date (EDD) | LMP is 280 calendar days before EDD. |
+| Last menstrual period (LMP) | EDD is 280 calendar days after LMP. |
+| Gestational age (GA) | LMP is today's local date minus the entered weeks and days. |
+
+The calculator displays a read-only **Estimated conception date**, estimated as 14 days after LMP. Gestational age counts calendar days from LMP, including after the due date. Before LMP it displays a countdown, so a due date years in the future can be used for planning.
+
+Enter whole, non-negative weeks and 0–6 days. One empty age component counts as zero. An invalid entry stays visible with an inline error and clears derived results. Empty or invalid input leaves the result cards in place with a dash for each unavailable value. Switching tabs keeps the calculation for the current session. The reference date updates at local midnight and when the app returns to the foreground.
+
 ## Planned screens
 
-The tabs below currently contain placeholders. Their intended behavior follows.
-
-### Tools Screen
-
-A scrollable list of clinical calculator tools. Each tool row opens in a **bottom sheet modal**.
-
-#### Tool: LMP / GA / EDD Calculator
-
-Calculates any one value from any other single input. All three values are displayed together once a calculation is made.
-
-| Input                       | Derivation                             |
-| --------------------------- | -------------------------------------- |
-| LMP (Last Menstrual Period) | EDD = LMP + 280 days; GA = today − LMP |
-| Gestational Age             | LMP = today − GA; EDD = LMP + 280 days |
-| EDD (Estimated Due Date)    | LMP = EDD − 280 days; GA = today − LMP |
-
-Display format for GA: `X weeks, Y days`.
-
-Additional tools may be added here over time. Each tool is a self-contained modal.
+Calendar and Statistics currently contain placeholders.
 
 ### Calendar Screen
 

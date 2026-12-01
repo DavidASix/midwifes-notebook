@@ -1,10 +1,9 @@
 # Mobile roadmap
 
-See the [product specification](MOBILE_APP.md) for screen behavior. The current Tools, Calendar and Statistics tabs are placeholders.
+See the [product specification](MOBILE_APP.md) for screen behavior. The Calendar and Statistics tabs are placeholders.
 
 ## Feature work and open decisions
 
-- Build the LMP/GA/EDD calculator. Define clearing, invalid inputs and post-term behavior, and test calendar arithmetic across daylight-saving changes.
 - Build the continuous calendar and day-detail sheet. Support multiple events per day and refresh after record edits.
 - Choose statistics and define the denominator and missing-data treatment for each rate.
 - Persist theme choice. Decide on system appearance, accessible accent choices, and how optional mailing-list enrollment works offline. Allow onboarding review without resetting security preferences.
