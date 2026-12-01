@@ -7,7 +7,6 @@ import {
 } from "lucide-react-native";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize, screenOptions } from "@/lib/themes";
-import { HeaderRightButton as ToolsHeaderRight } from "./tools";
 import { HeaderRightButton as CalendarHeaderRight } from "./calendar";
 import { HeaderRightButton as StatisticsHeaderRight } from "./statistics";
 
@@ -33,7 +32,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <Calculator color={color} size={size} />
           ),
-          headerRight: () => <ToolsHeaderRight />,
+          headerShown: false,
         }}
       />
       <Tabs.Screen
