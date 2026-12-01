@@ -14,31 +14,46 @@ import { Text } from "@/components/ui/Text";
 
 export type FormDateFieldProps = {
   label: string;
+  variant?: "outline" | "filled";
   value?: string;
   onChange: (value: string | undefined) => void;
   error?: string;
   maximumDate?: Date;
   defaultDate?: Date;
+  confirmInitialDate?: boolean;
+  placeholder?: string;
   disabled?: boolean;
 };
 
 /** A nullable calendar-date field that presents the native date picker for the current platform. */
 export function FormDateField({
   label,
+  variant = "outline",
   value,
   onChange,
   error,
   maximumDate,
   defaultDate,
+  confirmInitialDate = false,
+  placeholder = "Not set",
   disabled = false,
 }: FormDateFieldProps) {
   const styles = useStyles();
   const theme = useTheme();
   const [isOpen, setIsOpen] = useState(false);
 
+  const pickerDate = value ? fromIsoDate(value) : (defaultDate ?? new Date());
+
+  /** Applies a date selected in the native picker. */
   function handleDateChange(event: DateTimePickerEvent, selected?: Date) {
     if (Platform.OS === "android") setIsOpen(false);
     if (event.type === "set" && selected) onChange(toIsoDate(selected));
+  }
+
+  /** Confirms the initially displayed date on iOS even when the user did not move the picker. */
+  function confirmDate() {
+    if (confirmInitialDate && !value) onChange(toIsoDate(pickerDate));
+    setIsOpen(false);
   }
 
   const displayValue = value
@@ -47,7 +62,7 @@ export function FormDateField({
         month: "short",
         day: "numeric",
       })
-    : "Not set";
+    : placeholder;
 
   return (
     <View style={styles.field}>
@@ -58,7 +73,7 @@ export function FormDateField({
           disabled={disabled}
           onPress={() => setIsOpen(true)}
           size="compact"
-          style={styles.button}
+          style={[styles.button, variant === "filled" && styles.filled]}
           title={displayValue}
           variant="secondary"
         />
@@ -66,7 +81,10 @@ export function FormDateField({
           <Button
             accessibilityLabel={`Clear ${label}`}
             disabled={disabled}
-            onPress={() => onChange(undefined)}
+            onPress={() => {
+              setIsOpen(false);
+              onChange(undefined);
+            }}
             size="compact"
             title="Clear"
             variant="ghost"
@@ -82,11 +100,11 @@ export function FormDateField({
             maximumDate={maximumDate}
             mode="date"
             onChange={handleDateChange}
-            value={value ? fromIsoDate(value) : (defaultDate ?? new Date())}
+            value={pickerDate}
           />
           {Platform.OS === "ios" && (
             <Button
-              onPress={() => setIsOpen(false)}
+              onPress={confirmDate}
               size="compact"
               title="Done"
               variant="ghost"
@@ -117,6 +135,7 @@ const useStyles = makeStyles((theme) => ({
     flex: 1,
     borderRadius: radius.xl,
   },
+  filled: { backgroundColor: theme.input },
   picker: {
     overflow: "hidden",
     borderRadius: radius.xl,

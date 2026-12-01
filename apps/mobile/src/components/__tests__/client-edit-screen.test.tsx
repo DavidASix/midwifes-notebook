@@ -150,6 +150,17 @@ describe("EditClientScreen", () => {
     expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
   });
 
+  it("preserves a recorded age when the untouched birth-date picker is closed on iOS", async () => {
+    renderWithTheme(<EditClientScreen />);
+    fireEvent.press(await screen.findByLabelText("Expand Clinical section"));
+    fireEvent.press(screen.getByLabelText("Date of birth: Not set"));
+    fireEvent.press(screen.getByText("Done"));
+    expect(screen.getByLabelText("Date of birth: Not set")).toBeTruthy();
+    expect(
+      screen.getByLabelText("Age, if birth date is unknown"),
+    ).toHaveDisplayValue("32");
+  });
+
   it("shows derived G/P and directs edits to Pregnancies", async () => {
     mockDatabase.orderBy.mockResolvedValueOnce([
       {

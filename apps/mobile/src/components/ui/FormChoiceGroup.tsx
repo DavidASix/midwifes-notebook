@@ -14,9 +14,11 @@ export type FormChoiceGroupProps<T extends string | number> = {
   getLabel?: (value: T) => string;
   error?: string;
   disabled?: boolean;
+  allowDeselect?: boolean;
+  variant?: "outline" | "filled";
 };
 
-/** A nullable segmented choice group whose selected option can be tapped again to clear it. */
+/** Segmented choices with optional clearing of the selected value. */
 export function FormChoiceGroup<T extends string | number>({
   label,
   values,
@@ -25,6 +27,8 @@ export function FormChoiceGroup<T extends string | number>({
   getLabel = String,
   error,
   disabled = false,
+  allowDeselect = true,
+  variant = "outline",
 }: FormChoiceGroupProps<T>) {
   const styles = useStyles();
 
@@ -32,7 +36,7 @@ export function FormChoiceGroup<T extends string | number>({
     <View style={styles.field}>
       <View style={styles.labelRow}>
         <Text style={styles.label}>{label}</Text>
-        {value !== undefined && (
+        {allowDeselect && value !== undefined && (
           <Text style={styles.optionalHint}>Tap again to clear</Text>
         )}
       </View>
@@ -50,9 +54,14 @@ export function FormChoiceGroup<T extends string | number>({
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
               disabled={disabled}
-              onPress={() => onChange(selected ? undefined : option)}
+              onPress={() =>
+                onChange(selected && allowDeselect ? undefined : option)
+              }
               size="compact"
-              style={styles.choice}
+              style={[
+                styles.choice,
+                !selected && variant === "filled" && styles.filled,
+              ]}
               title={getLabel(option)}
               variant={selected ? "primary" : "secondary"}
             />
@@ -88,6 +97,7 @@ const useStyles = makeStyles((theme) => ({
     flexWrap: "wrap",
     gap: 8,
   },
+  filled: { backgroundColor: theme.input },
   choice: {
     flexGrow: 1,
     minWidth: 68,
