@@ -169,7 +169,7 @@ export default function NewPregnancyScreen() {
     <View style={styles.container}>
       <Stack.Screen
         options={{
-          ...stackHeaderOptions("New pregnancy record"),
+          ...stackHeaderOptions("Add pregnancy"),
           gestureEnabled: !isDirty && !isSubmitting,
         }}
       />

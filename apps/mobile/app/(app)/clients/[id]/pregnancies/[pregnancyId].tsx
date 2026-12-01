@@ -305,7 +305,7 @@ export default function EditPregnancyScreen() {
     <View style={styles.container}>
       <Stack.Screen
         options={{
-          ...stackHeaderOptions("Pregnancy record"),
+          ...stackHeaderOptions("Pregnancy"),
           gestureEnabled: !isDirty && !isMutationPending,
         }}
       />
