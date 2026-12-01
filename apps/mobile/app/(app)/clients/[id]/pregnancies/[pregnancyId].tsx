@@ -1,3 +1,4 @@
+import { stackHeaderOptions } from "@/components/ui/PageHeader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { and, eq, isNull } from "drizzle-orm";
@@ -304,10 +305,11 @@ export default function EditPregnancyScreen() {
     <View style={styles.container}>
       <Stack.Screen
         options={{
+          ...stackHeaderOptions("Pregnancy record"),
           gestureEnabled: !isDirty && !isMutationPending,
-          title: "Pregnancy record",
         }}
       />
+
       {loadState.status === "loading" && (
         <StateView message="Loading pregnancy record…">
           <ActivityIndicator color={theme.primary} />

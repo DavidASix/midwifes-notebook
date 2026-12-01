@@ -1,3 +1,4 @@
+import { stackHeaderOptions } from "@/components/ui/PageHeader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { and, eq, isNull } from "drizzle-orm";
@@ -154,10 +155,11 @@ export default function NewNoteScreen() {
     <View style={styles.container}>
       <Stack.Screen
         options={{
+          ...stackHeaderOptions("New note"),
           gestureEnabled: !isDirty && !isSubmitting,
-          title: "New note",
         }}
       />
+
       {clientId == null ? (
         <View style={styles.centeredState}>
           <Text header style={styles.stateTitle}>

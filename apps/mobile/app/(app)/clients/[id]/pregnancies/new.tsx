@@ -1,3 +1,4 @@
+import { stackHeaderOptions } from "@/components/ui/PageHeader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { and, eq, isNull } from "drizzle-orm";
@@ -168,10 +169,11 @@ export default function NewPregnancyScreen() {
     <View style={styles.container}>
       <Stack.Screen
         options={{
+          ...stackHeaderOptions("New pregnancy record"),
           gestureEnabled: !isDirty && !isSubmitting,
-          title: "New pregnancy record",
         }}
       />
+
       {clientId == null ? (
         <StateView
           action={() => router.back()}

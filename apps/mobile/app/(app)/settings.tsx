@@ -1,3 +1,5 @@
+import { Stack } from "expo-router";
+import { stackHeaderOptions } from "@/components/ui/PageHeader";
 import { StyleSheet, Switch, View } from "react-native";
 import { useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
@@ -59,6 +61,9 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.container}>
+      <Stack.Screen
+        options={stackHeaderOptions("Settings", undefined, "Preferences")}
+      />
       <View style={styles.section}>
         <Text style={styles.sectionHeader}>Security</Text>
         <View style={styles.row}>

@@ -7,7 +7,7 @@ import {
   useLocalSearchParams,
   useNavigation,
 } from "expo-router";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { stackHeaderOptions } from "@/components/ui/PageHeader";
 
 import { ClientForm } from "@/components/ClientForm";
 import { StateView } from "@/components/ui/StateView";
@@ -259,18 +259,14 @@ export default function EditClientScreen() {
     <View style={styles.container}>
       <Stack.Screen
         options={{
+          ...stackHeaderOptions("Edit client", {
+            disabled: isMutationPending,
+            onPress: requestLeave,
+          }),
           gestureEnabled: !isDirty && !isMutationPending,
-          header: () => (
-            <PageHeader
-              title="Edit client"
-              backButton={{
-                disabled: isMutationPending,
-                onPress: requestLeave,
-              }}
-            />
-          ),
         }}
       />
+
       {loadState.status === "loading" && (
         <StateView message="Loading client…">
           <ActivityIndicator color={theme.primary} />

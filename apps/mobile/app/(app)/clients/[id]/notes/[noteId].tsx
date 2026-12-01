@@ -1,3 +1,4 @@
+import { stackHeaderOptions } from "@/components/ui/PageHeader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { and, eq, isNull } from "drizzle-orm";
@@ -272,10 +273,11 @@ export default function EditNoteScreen() {
     <View style={styles.container}>
       <Stack.Screen
         options={{
+          ...stackHeaderOptions("Edit note"),
           gestureEnabled: !isDirty && !isMutationPending,
-          title: "Edit note",
         }}
       />
+
       {loadState.status === "loading" && (
         <StateView message="Loading note…">
           <ActivityIndicator color={theme.primary} />
