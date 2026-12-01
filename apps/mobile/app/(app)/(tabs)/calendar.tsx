@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Platform,
   ScrollView,
   I18nManager,
@@ -23,6 +22,7 @@ import {
   type DateData,
 } from "react-native-calendars";
 import BasicDay from "react-native-calendars/src/calendar/day/basic";
+import { CalendarRequestState } from "@/components/CalendarRequestState";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { StateView } from "@/components/ui/StateView";
@@ -31,17 +31,15 @@ import { useCalendarEvents } from "@/hooks/useCalendarEvents";
 import {
   calendarMarkerColors,
   type CalendarEvent,
-  type CalendarQuery,
 } from "@/lib/calendar-events";
+import {
+  calendarCareOptions,
+  type CalendarCareScope,
+} from "@/lib/calendar-care-scope";
 import { fromIsoDate, toIsoDate } from "@/lib/dates";
 import { makeStyles } from "@/lib/make-styles";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize } from "@/lib/themes";
-
-const careOptions = [
-  { value: "in-care", label: "In care" },
-  { value: "all", label: "All clients" },
-] as const;
 
 const monthRange = 50;
 const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: "full" });
@@ -107,8 +105,7 @@ export default function CalendarScreen() {
   const [pageWidth, setPageWidth] = useState(width);
   const [today] = useState(() => toIsoDate(new Date()));
   const [mode, setMode] = useState<CalendarView>("Calendar");
-  const [careScope, setCareScope] =
-    useState<CalendarQuery["careScope"]>("in-care");
+  const [careScope, setCareScope] = useState<CalendarCareScope>("in-care");
   const [anchor, setAnchor] = useState(today);
 
   // Pager refs
@@ -246,19 +243,13 @@ export default function CalendarScreen() {
 
   /** Shows the shared request state before rendering the selected page’s content. */
   function renderPage(view: CalendarView) {
-    if (failed)
-      return (
-        <StateView
-          message="Couldn’t load calendar events."
-          actionLabel="Retry"
-          action={retry}
-        />
-      );
     if (!events)
       return (
-        <StateView message="Loading calendar…">
-          <ActivityIndicator />
-        </StateView>
+        <CalendarRequestState
+          loadingMessage="Loading calendar…"
+          failed={failed}
+          retry={retry}
+        />
       );
     if (view === "Calendar")
       return (
@@ -367,7 +358,7 @@ export default function CalendarScreen() {
         </View>
         <SegmentedControl
           accessibilityLabel="Care filter"
-          options={careOptions}
+          options={calendarCareOptions}
           value={careScope}
           onChange={(scope) => {
             setAnchor(browsingDate.current);

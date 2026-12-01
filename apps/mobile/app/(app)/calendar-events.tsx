@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { router, useLocalSearchParams } from "expo-router";
+import { CalendarRequestState } from "@/components/CalendarRequestState";
 import { Button } from "@/components/ui/Button";
 import { SlideUpScreen } from "@/components/ui/SlideUpScreen";
 import { StateView } from "@/components/ui/StateView";
@@ -9,12 +10,13 @@ import { Text } from "@/components/ui/Text";
 import { isoCalendarDateSchema } from "@/db/schema";
 import { useCalendarEvents } from "@/hooks/useCalendarEvents";
 import { useSlideUpScreen } from "@/hooks/useSlideUpScreen";
+import { calendarCareScopeSchema } from "@/lib/calendar-care-scope";
 import { fromIsoDate } from "@/lib/dates";
 import { makeStyles } from "@/lib/make-styles";
 
 const eventRoute = z.object({
   date: isoCalendarDateSchema,
-  careScope: z.enum(["in-care", "all"]),
+  careScope: calendarCareScopeSchema,
   eventId: z.string().min(1).optional(),
 });
 
@@ -53,19 +55,13 @@ function EventDetails({
     endDate: date,
     careScope,
   });
-  if (failed)
-    return (
-      <StateView
-        message="Couldn’t load calendar events."
-        action={retry}
-        actionLabel="Retry"
-      />
-    );
   if (!events)
     return (
-      <StateView message="Loading events…">
-        <ActivityIndicator />
-      </StateView>
+      <CalendarRequestState
+        loadingMessage="Loading events…"
+        failed={failed}
+        retry={retry}
+      />
     );
   const selected = eventId
     ? events.filter((event) => event.id === eventId)

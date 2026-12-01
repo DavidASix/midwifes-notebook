@@ -5,7 +5,9 @@ import {
   clientsSchema,
   pregnancies,
   pregnanciesSchema,
+  type PregnancyRecord,
 } from "@/db/schema";
+import type { CalendarCareScope } from "./calendar-care-scope";
 import { getClientFullName } from "./client-detail";
 import { isPregnancyOpen, summaryPregnancy } from "./client-pregnancies";
 import { getEventDateLabel } from "./pregnancy-record";
@@ -13,7 +15,7 @@ import { getEventDateLabel } from "./pregnancy-record";
 export type CalendarQuery = {
   startDate: string;
   endDate: string;
-  careScope: "in-care" | "all";
+  careScope: CalendarCareScope;
 };
 
 export const calendarMarkerColors = {
@@ -53,6 +55,36 @@ const calendarClient = clientsSchema.pick(clientFields).extend({
   pregnancies: pregnanciesSchema.pick(pregnancyFields).array(),
 });
 
+/** Selects the clinical date and its matching calendar description together. */
+function pregnancyEventDetails(
+  pregnancy: Pick<
+    PregnancyRecord,
+    "actualDeliveryDate" | "eventDate" | "estimatedDeliveryDate" | "outcome"
+  >,
+): Pick<CalendarEvent, "date" | "kind" | "label"> | undefined {
+  if (pregnancy.actualDeliveryDate) {
+    return {
+      date: pregnancy.actualDeliveryDate,
+      kind: "delivery",
+      label: "Actual delivery",
+    };
+  }
+  if (pregnancy.eventDate) {
+    return {
+      date: pregnancy.eventDate,
+      kind: "outcome",
+      label: getEventDateLabel(pregnancy.outcome),
+    };
+  }
+  if (pregnancy.estimatedDeliveryDate && isPregnancyOpen(pregnancy)) {
+    return {
+      date: pregnancy.estimatedDeliveryDate,
+      kind: "estimate",
+      label: "Estimated due date",
+    };
+  }
+}
+
 /** Collects date sources into one chronological feed shared by calendar, agenda and detail routes. */
 export async function fetchCalendarEvents({
   startDate,
@@ -85,28 +117,13 @@ export async function fetchCalendarEvents({
     const clientEvents: CalendarEvent[] = [];
     const pregnancy = summaryPregnancy(client.pregnancies);
     if (pregnancy) {
-      const date =
-        pregnancy.actualDeliveryDate ??
-        pregnancy.eventDate ??
-        (isPregnancyOpen(pregnancy) ? pregnancy.estimatedDeliveryDate : null);
-      if (date && date >= startDate && date <= endDate) {
-        const kind = pregnancy.actualDeliveryDate
-          ? "delivery"
-          : pregnancy.eventDate
-            ? "outcome"
-            : "estimate";
-        const label = {
-          delivery: "Actual delivery",
-          outcome: getEventDateLabel(pregnancy.outcome),
-          estimate: "Estimated due date",
-        }[kind];
+      const details = pregnancyEventDetails(pregnancy);
+      if (details && details.date >= startDate && details.date <= endDate) {
         clientEvents.push({
           ...owner,
           id: `pregnancy-${pregnancy.id}`,
           pregnancyId: pregnancy.id,
-          kind,
-          label,
-          date,
+          ...details,
         });
       }
     }
