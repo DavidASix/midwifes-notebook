@@ -38,12 +38,22 @@ export function isPregnancyOpen(
 }
 
 /** Selects the summary record from individually documented pregnancies by clinical date. */
-function summaryPregnancy(records: readonly PregnancyRecord[]) {
+export function summaryPregnancy<
+  T extends Pick<
+    PregnancyRecord,
+    | "id"
+    | "fromCounts"
+    | "actualDeliveryDate"
+    | "eventDate"
+    | "estimatedDeliveryDate"
+    | "createdAt"
+  >,
+>(records: readonly T[]) {
   return records
     .filter((record) => !record.fromCounts)
     .sort((left, right) => {
       /** Orders recorded events by when they happened, using an estimate only when no event date is recorded. */
-      const date = (record: PregnancyRecord) =>
+      const date = (record: T) =>
         record.actualDeliveryDate ??
         record.eventDate ??
         record.estimatedDeliveryDate ??

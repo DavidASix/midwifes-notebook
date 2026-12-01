@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SQLInputValue } from "node:sqlite";
 import { drizzle } from "drizzle-orm/op-sqlite";
+import * as schema from "@/db/schema";
 import type { DB } from "@op-engineering/op-sqlite";
 
 /** Runs the bundled migrations against a temporary SQLite file and opens independent connections for form saves. */
@@ -24,18 +25,21 @@ export function createHistoryDatabase() {
     /** Supplies the subset of op-sqlite used by the Drizzle adapter. */
     open() {
       const writer = new DatabaseSync(filename);
-      return drizzle({
-        execute: async (sql: string) => writer.exec(sql),
-        executeAsync: async (sql: string, params: SQLInputValue[]) => ({
-          rowsAffected: writer.prepare(sql).run(...params).changes,
-        }),
-        executeRawAsync: async (sql: string, params: SQLInputValue[]) => {
-          const statement = writer.prepare(sql);
-          statement.setReturnArrays(true);
-          return statement.all(...params);
-        },
-        close: () => writer.close(),
-      } as unknown as DB);
+      return drizzle(
+        {
+          execute: async (sql: string) => writer.exec(sql),
+          executeAsync: async (sql: string, params: SQLInputValue[]) => ({
+            rowsAffected: writer.prepare(sql).run(...params).changes,
+          }),
+          executeRawAsync: async (sql: string, params: SQLInputValue[]) => {
+            const statement = writer.prepare(sql);
+            statement.setReturnArrays(true);
+            return statement.all(...params);
+          },
+          close: () => writer.close(),
+        } as unknown as DB,
+        { schema },
+      );
     },
     close() {
       reader.close();
