@@ -45,6 +45,7 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
   expanding switches it to an up chevron and reveals the fields below the same header
 - Toasts: compact rounded cards that float above navigation and fixed actions, pairing a semantic icon with a short title
   and optional supporting message. They follow the active theme and use a restrained shadow. Pass an optional third `onPress` callback to a toast helper to make the entire card a button. Describe the action in the message. Tapping the card dismisses it and runs the callback.
+- Compact filters use the shared `SegmentedControl`. Each label has 14 points of horizontal padding, a minimum 44-point touch target, and a sliding highlight inset 2 points inside the track.
 - Form choices: outlined segmented buttons when unset and primary-filled when selected; nullable choices reveal a subtle
   clearing hint and can be returned to the unset state by tapping the selection again
 - Form controls: text inputs use a compact 40-point height; date selectors, segmented choices, and footer actions use a
