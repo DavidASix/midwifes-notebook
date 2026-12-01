@@ -1,4 +1,4 @@
-import { Tabs } from "expo-router";
+import { router, Tabs } from "expo-router";
 import {
   Calculator,
   CalendarDays,
@@ -6,8 +6,7 @@ import {
   Users,
 } from "lucide-react-native";
 import { useTheme } from "@/lib/theme-context";
-import { fontFamilies, fontSize, screenOptions } from "@/lib/themes";
-import { HeaderRightButton as StatisticsHeaderRight } from "./statistics";
+import { pageOptions, SettingsHeaderButton } from "@/components/ui/PageHeader";
 
 export default function TabsLayout() {
   const theme = useTheme();
@@ -15,7 +14,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: true,
-        ...screenOptions(theme),
+        ...pageOptions(theme),
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.mutedForeground,
         tabBarStyle: {
@@ -39,11 +38,7 @@ export default function TabsLayout() {
         options={{
           title: "Clients",
           tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
-          headerTitleStyle: {
-            color: theme.primary,
-            fontFamily: fontFamilies.heading.bold,
-            fontSize: fontSize["3xl"],
-          },
+          ...pageOptions(theme, "accent"),
         }}
       />
       <Tabs.Screen
@@ -62,7 +57,9 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <ChartColumn color={color} size={size} />
           ),
-          headerRight: () => <StatisticsHeaderRight />,
+          headerRight: () => (
+            <SettingsHeaderButton onPress={() => router.push("/settings")} />
+          ),
         }}
       />
     </Tabs>

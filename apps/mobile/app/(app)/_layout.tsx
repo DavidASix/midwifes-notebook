@@ -1,8 +1,6 @@
 import { Stack, router, Redirect } from "expo-router";
-import { Pressable } from "react-native";
-import { ArrowBigLeft } from "lucide-react-native";
 import { useTheme } from "@/lib/theme-context";
-import { screenOptions } from "@/lib/themes";
+import { HeaderBackButton, pageOptions } from "@/components/ui/PageHeader";
 import { useLock } from "@/lib/lock-context";
 
 /**
@@ -19,12 +17,8 @@ export default function AppLayout() {
   return (
     <Stack
       screenOptions={{
-        ...screenOptions(theme),
-        headerLeft: () => (
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <ArrowBigLeft color={theme.primary} size={28} />
-          </Pressable>
-        ),
+        ...pageOptions(theme),
+        headerLeft: () => <HeaderBackButton onPress={() => router.back()} />,
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

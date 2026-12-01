@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { and, eq, isNull } from "drizzle-orm";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Pencil, X } from "lucide-react-native";
+import { SheetHeader } from "@/components/ui/SheetHeader";
 
 import { ClientDetailContent } from "@/components/ClientDetailContent";
 import { Button } from "@/components/ui/Button";
@@ -185,31 +185,16 @@ export default function ClientDetailScreen() {
   return (
     <SlideUpScreen controller={sheet}>
       <View style={styles.container}>
-        <View style={styles.header}>
-          <Button
-            accessibilityLabel="Close client details"
-            onPress={sheet.requestDismiss}
-            size="bare"
-            style={styles.headerButton}
-            variant="ghost"
-          >
-            <X color={theme.primary} size={24} />
-          </Button>
-          <Text header numberOfLines={1} style={styles.title}>
-            {title}
-          </Text>
-          <Button
-            accessibilityLabel="Edit client"
-            disabled={loadState.status !== "loaded"}
-            onPress={() => router.push(`/clients/${clientId}/edit`)}
-            size="bare"
-            style={styles.editButton}
-            variant="ghost"
-          >
-            <Pencil color={theme.primary} size={16} />
-            <Text style={styles.editLabel}>Edit</Text>
-          </Button>
-        </View>
+        <SheetHeader
+          variant="details"
+          title={title}
+          onClose={sheet.requestDismiss}
+          onEdit={
+            loadState.status === "loaded"
+              ? () => router.push(`/clients/${clientId}/edit`)
+              : undefined
+          }
+        />
 
         {loadState.status === "loading" && (
           <View style={styles.centeredState}>
@@ -271,34 +256,6 @@ export default function ClientDetailScreen() {
 const useStyles = makeStyles((theme) => ({
   container: {
     flex: 1,
-  },
-  header: {
-    minHeight: 56,
-    paddingHorizontal: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  headerButton: {
-    width: 44,
-  },
-  title: {
-    flex: 1,
-    color: theme.foreground,
-    fontFamily: fontFamilies.heading.bold,
-    fontSize: fontSize.xl,
-    textAlign: "center",
-  },
-  editButton: {
-    width: 58,
-    flexDirection: "row",
-    gap: 5,
-  },
-  editLabel: {
-    color: theme.primary,
-    fontFamily: fontFamilies.base.bold,
-    fontSize: fontSize.xs,
-    textTransform: "uppercase",
   },
   centeredState: {
     flex: 1,

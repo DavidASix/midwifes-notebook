@@ -5,14 +5,13 @@ import { StatusBar } from "expo-status-bar";
 import { router, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { Pressable, StyleSheet } from "react-native";
-import { ArrowBigLeft } from "lucide-react-native";
+import { StyleSheet } from "react-native";
 
 import { AppToast } from "@/components/AppToast";
 import { useAppFonts } from "@/hooks/useAppFonts";
 
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
-import { screenOptions } from "@/lib/themes";
+import { HeaderBackButton, pageOptions } from "@/components/ui/PageHeader";
 import { LockProvider } from "@/lib/lock-context";
 
 SplashScreen.preventAutoHideAsync();
@@ -24,12 +23,8 @@ function RootLayoutContent() {
       <Stack
         initialRouteName={"onboarding"}
         screenOptions={{
-          ...screenOptions(theme),
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()} hitSlop={8}>
-              <ArrowBigLeft color={theme.primary} size={28} />
-            </Pressable>
-          ),
+          ...pageOptions(theme),
+          headerLeft: () => <HeaderBackButton onPress={() => router.back()} />,
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />

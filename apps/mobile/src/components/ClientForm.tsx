@@ -1,3 +1,4 @@
+import { SheetHeader } from "@/components/ui/SheetHeader";
 import { useState } from "react";
 import { View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -162,15 +163,11 @@ export function ClientForm({
     <>
       <FormScroll presentation={presentation}>
         {mode === "create" && (
-          <View style={styles.intro}>
-            <Text header style={styles.introTitle}>
-              Begin with the essentials.
-            </Text>
-            <Text style={styles.introCopy}>
-              Only a first and last name are required. Everything else can be
-              added now or later.
-            </Text>
-          </View>
+          <SheetHeader
+            variant="intro"
+            title="Begin with the essentials."
+            description="Only a first and last name are required. Everything else can be added now or later."
+          />
         )}
 
         <FormSection
@@ -468,20 +465,6 @@ const useStyles = makeStyles((theme) => ({
     paddingTop: 18,
     paddingBottom: 26,
     gap: 16,
-  },
-  intro: {
-    paddingHorizontal: 4,
-    gap: 5,
-  },
-  introTitle: {
-    color: theme.primary,
-    fontFamily: fontFamilies.heading.bold,
-    fontSize: fontSize["2xl"],
-  },
-  introCopy: {
-    color: theme.mutedForeground,
-    fontSize: fontSize.md,
-    lineHeight: 22,
   },
   section: {
     gap: 18,

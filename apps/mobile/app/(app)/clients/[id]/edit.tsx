@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, View } from "react-native";
+import { ActivityIndicator, Alert, View } from "react-native";
 import { and, eq, isNull } from "drizzle-orm";
 import {
   router,
@@ -7,7 +7,7 @@ import {
   useLocalSearchParams,
   useNavigation,
 } from "expo-router";
-import { ArrowBigLeft } from "lucide-react-native";
+import { HeaderBackButton } from "@/components/ui/PageHeader";
 
 import { ClientForm } from "@/components/ClientForm";
 import { StateView } from "@/components/ui/StateView";
@@ -261,16 +261,10 @@ export default function EditClientScreen() {
         options={{
           gestureEnabled: !isDirty && !isMutationPending,
           headerLeft: () => (
-            <Pressable
-              accessibilityLabel="Back"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: isMutationPending }}
+            <HeaderBackButton
               disabled={isMutationPending}
-              hitSlop={8}
               onPress={requestLeave}
-            >
-              <ArrowBigLeft color={theme.primary} size={28} />
-            </Pressable>
+            />
           ),
           title: "Edit client",
         }}

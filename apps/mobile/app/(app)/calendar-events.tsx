@@ -1,3 +1,4 @@
+import { SheetHeader } from "@/components/ui/SheetHeader";
 import { z } from "zod";
 import { View } from "react-native";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
@@ -68,9 +69,12 @@ function EventDetails({
     : events;
   return (
     <BottomSheetScrollView contentContainerStyle={styles.content}>
-      <Text header accessibilityRole="header" style={styles.title}>
-        {fromIsoDate(date).toLocaleDateString(undefined, { dateStyle: "full" })}
-      </Text>
+      <SheetHeader
+        variant="date"
+        title={fromIsoDate(date).toLocaleDateString(undefined, {
+          dateStyle: "full",
+        })}
+      />
       {selected.length === 0 && <Text>No events to show for this date.</Text>}
       {selected.map((event) => (
         <View key={event.id} style={styles.event}>
@@ -110,7 +114,6 @@ function EventDetails({
 }
 const useStyles = makeStyles((theme) => ({
   content: { padding: 20 },
-  title: { fontSize: 26, color: theme.primary },
   name: { fontSize: 21 },
   event: {
     paddingVertical: 16,

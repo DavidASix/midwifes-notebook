@@ -2,13 +2,12 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
-  StyleSheet,
   TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
 import { router, useFocusEffect, useNavigation } from "expo-router";
-import { Search, UserRoundPlus, X } from "lucide-react-native";
+import { Search, X } from "lucide-react-native";
 import { isNull } from "drizzle-orm";
 
 import { getDb } from "@/db";
@@ -27,7 +26,7 @@ import {
   type ClientStatusFilter,
 } from "@/lib/client-list";
 import { makeStyles } from "@/lib/make-styles";
-import { useTheme } from "@/lib/theme-context";
+import { ClientHeaderActions } from "@/components/ui/PageHeader";
 import { fontFamilies, fontSize } from "@/lib/themes";
 
 import { ClientListView } from "@/components/ClientListView";
@@ -47,30 +46,6 @@ type ClientView = {
   sections: ClientListSection<ClientRecord>[];
 };
 
-export function HeaderRightButton({ onSearch }: { onSearch: () => void }) {
-  const theme = useTheme();
-  return (
-    <View style={styles.headerActions}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Search clients"
-        hitSlop={8}
-        onPress={onSearch}
-      >
-        <Search color={theme.primary} size={25} />
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Add client"
-        hitSlop={8}
-        onPress={() => router.push("/clients/new")}
-      >
-        <UserRoundPlus color={theme.primary} size={26} />
-      </Pressable>
-    </View>
-  );
-}
-
 export default function ClientsScreen() {
   const db = getDb();
   const navigation = useNavigation();
@@ -89,7 +64,10 @@ export default function ClientsScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <HeaderRightButton onSearch={() => setIsSearchOpen(true)} />
+        <ClientHeaderActions
+          onSearch={() => setIsSearchOpen(true)}
+          onAdd={() => router.push("/clients/new")}
+        />
       ),
     });
   }, [navigation]);
@@ -252,16 +230,6 @@ export default function ClientsScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  headerActions: {
-    paddingRight: 16,
-    paddingVertical: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 18,
-  },
-});
 
 const useStyles = makeStyles((theme) => ({
   container: {

@@ -1,7 +1,7 @@
+import { ToolsHeader } from "@/components/ui/PageHeader";
 import { useState, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import {
-  CalendarDays,
   Sprout,
   Hourglass,
   CalendarCheck,
@@ -133,15 +133,10 @@ export default function ToolsScreen() {
         overScrollMode="auto"
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.hero}>
-          <View style={styles.dateLine}>
-            <CalendarDays size={15} color={styles.asOf.color} />
-            <Text style={styles.asOf}>As of {formatDate(today)}</Text>
-          </View>
-          <Text header accessibilityRole="header" style={styles.title}>
-            Pregnancy dating
-          </Text>
-        </View>
+        <ToolsHeader
+          title="Pregnancy dating"
+          dateLabel={`As of ${formatDate(today)}`}
+        />
         <View style={styles.body}>
           <View style={styles.inputs}>
             <FormChoiceGroup
@@ -252,20 +247,6 @@ const useStyles = makeStyles((theme) => ({
   screen: { flex: 1, backgroundColor: theme.background },
   scroll: { flex: 1 },
   content: { flexGrow: 1, padding: 14, gap: 10 },
-  hero: {
-    paddingHorizontal: 22,
-    paddingVertical: 14,
-    borderRadius: 20,
-    backgroundColor: theme.primary,
-  },
-  dateLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginBottom: 3,
-  },
-  asOf: { fontSize: 13, color: theme.primaryForeground },
-  title: { fontSize: 38, color: theme.primaryForeground },
   ruler: {
     flexDirection: "row",
     alignItems: "flex-end",

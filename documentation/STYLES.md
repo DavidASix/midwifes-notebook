@@ -35,6 +35,9 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
 
 **Components**
 
+- Page headers share navigation title styles, back and tab actions, and the Tools title card in
+  [PageHeader](../apps/mobile/src/components/ui/PageHeader.tsx).
+- Sheet headings use [SheetHeader](../apps/mobile/src/components/ui/SheetHeader.tsx)
 - Status badges: pill-shaped, uppercase, small text, low-contrast fill
 - Bottom tab bar: icons and labels use `primary` for the selected tab and `mutedForeground` for inactive tabs.
   The bar uses `background` with a `border` top divider in both light and dark themes.
