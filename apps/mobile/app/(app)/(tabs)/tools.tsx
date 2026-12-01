@@ -1,4 +1,5 @@
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Tabs } from "expo-router";
+import { pageHeaderOptions } from "@/components/ui/PageHeader";
 import { useState, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import {
@@ -125,9 +126,11 @@ export default function ToolsScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader
-        title="Pregnancy dating"
-        dateLabel={`As of ${formatDate(today)}`}
+      <Tabs.Screen
+        options={pageHeaderOptions(
+          "Pregnancy dating",
+          `As of ${formatDate(today)}`,
+        )}
       />
 
       <ScrollView

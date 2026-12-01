@@ -51,6 +51,7 @@ jest.mock("expo-router", () => {
       push: jest.fn(),
     },
     Stack: MockStack,
+    Tabs: { Screen: () => null },
     navigation,
     useNavigation: () => navigation,
     useFocusEffect: jest.fn((callback: () => void) => {

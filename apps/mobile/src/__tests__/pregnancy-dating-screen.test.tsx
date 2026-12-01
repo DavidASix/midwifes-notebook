@@ -3,6 +3,8 @@ import { AppState, type AppStateStatus } from "react-native";
 import ToolsScreen from "../../app/(app)/(tabs)/tools";
 import { act, fireEvent, renderWithTheme, screen } from "@/test-utils";
 
+jest.mock("expo-router", () => ({ Tabs: { Screen: () => null } }));
+
 jest.mock("@react-native-community/datetimepicker", () => () => null);
 
 it("accepts the initially displayed LMP on iOS when Done is pressed", () => {

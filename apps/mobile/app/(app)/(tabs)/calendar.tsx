@@ -1,3 +1,4 @@
+import { pageHeaderOptions } from "@/components/ui/PageHeader";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   Platform,
@@ -13,7 +14,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { router } from "expo-router";
+import { router, Tabs } from "expo-router";
 import {
   AgendaList,
   CalendarList,
@@ -315,6 +316,7 @@ export default function CalendarScreen() {
 
   return (
     <View style={styles.screen}>
+      <Tabs.Screen options={pageHeaderOptions("Calendar", "Your practice")} />
       <View style={styles.toolbar}>
         <View style={styles.group} accessibilityRole="tablist">
           {views.map((view) => (

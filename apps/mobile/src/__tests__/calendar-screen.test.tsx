@@ -43,6 +43,7 @@ let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
   Stack: { Screen: () => null },
+  Tabs: { Screen: () => null },
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (callback: () => void | (() => void)) =>
     jest.requireActual("react").useEffect(callback, [callback]),

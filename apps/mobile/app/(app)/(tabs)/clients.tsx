@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -6,7 +6,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { router, useFocusEffect, useNavigation } from "expo-router";
+import { router, Tabs, useFocusEffect } from "expo-router";
 import { Search, UserRoundPlus, X } from "lucide-react-native";
 import { isNull } from "drizzle-orm";
 
@@ -26,7 +26,7 @@ import {
   type ClientStatusFilter,
 } from "@/lib/client-list";
 import { makeStyles } from "@/lib/make-styles";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { pageHeaderOptions } from "@/components/ui/PageHeader";
 import { fontFamilies, fontSize } from "@/lib/themes";
 
 import { ClientListView } from "@/components/ClientListView";
@@ -48,7 +48,6 @@ type ClientView = {
 
 export default function ClientsScreen() {
   const db = getDb();
-  const navigation = useNavigation();
   const { width: pageWidth } = useWindowDimensions();
   const styles = useStyles();
   const pagerRef = useRef<FlatList<ClientView>>(null);
@@ -60,28 +59,6 @@ export default function ClientsScreen() {
   const [query, setQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<ClientStatusFilter>("all");
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      header: () => (
-        <PageHeader
-          title="Clients"
-          buttons={[
-            {
-              label: "Search clients",
-              icon: Search,
-              onPress: () => setIsSearchOpen(true),
-            },
-            {
-              label: "Add client",
-              icon: UserRoundPlus,
-              onPress: () => router.push("/clients/new"),
-            },
-          ]}
-        />
-      ),
-    });
-  }, [navigation]);
 
   const fetchClients = useCallback(async () => {
     try {
@@ -158,6 +135,20 @@ export default function ClientsScreen() {
 
   return (
     <View style={styles.container}>
+      <Tabs.Screen
+        options={pageHeaderOptions("Clients", "Your practice", [
+          {
+            label: "Search clients",
+            icon: Search,
+            onPress: () => setIsSearchOpen(true),
+          },
+          {
+            label: "Add client",
+            icon: UserRoundPlus,
+            onPress: () => router.push("/clients/new"),
+          },
+        ])}
+      />
       {isSearchOpen && (
         <View style={styles.searchContainer}>
           <Search color={styles.searchIcon.color} size={19} />

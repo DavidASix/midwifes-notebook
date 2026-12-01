@@ -17,7 +17,6 @@ type HeaderAction = {
 type PageHeaderProps = {
   title: string;
   label?: string;
-  dateLabel?: string;
   backButton?: Pick<HeaderAction, "onPress" | "disabled">;
   buttons?: HeaderAction[];
 };
@@ -51,8 +50,7 @@ export function stackHeaderOptions(
 
 export function PageHeader({
   title,
-  dateLabel,
-  label = dateLabel,
+  label,
   backButton,
   buttons,
 }: PageHeaderProps) {
