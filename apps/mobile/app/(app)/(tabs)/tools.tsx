@@ -249,7 +249,12 @@ export default function ToolsScreen() {
 const useStyles = makeStyles((theme) => ({
   screen: { flex: 1, backgroundColor: theme.background },
   scroll: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: 14, paddingBottom: 14 },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: 14,
+    paddingTop: 6,
+    paddingBottom: 14,
+  },
   ruler: {
     flexDirection: "row",
     alignItems: "flex-end",
