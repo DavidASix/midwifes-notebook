@@ -49,6 +49,7 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
   clearing hint and can be returned to the unset state by tapping the selection again
 - Form controls: text inputs use a compact 40-point height; date selectors, segmented choices, and footer actions use a
   denser 36-point visual height, while disclosure headers retain a 44-point touch target
+- Date fields and unselected calculator choices on cards use the filled variant to match the text input background.
 - Form actions: a persistent bottom action bar above the safe area, with equal-width secondary Cancel and primary Save
   actions. `useFormBottomPadding` in `apps/mobile/src/lib/themes.ts` centralizes its platform minimum (26 points on iOS
   and 20 on Android) and reads the device inset; a larger bottom inset takes precedence for full-screen forms without
