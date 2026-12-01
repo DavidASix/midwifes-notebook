@@ -1,148 +1,100 @@
 import {
-  CalendarDays,
   ArrowBigLeft,
-  Search,
-  UserRoundPlus,
+  CalendarDays,
+  type LucideIcon,
 } from "lucide-react-native";
 import { View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { makeStyles } from "@/lib/make-styles";
-import { useTheme } from "@/lib/theme-context";
-import { fontFamilies, fontSize, type ColorTheme } from "@/lib/themes";
 
-/** Shared title options for tab headers and native stack headers. */
-export function pageOptions(
-  theme: ColorTheme,
-  title: "standard" | "accent" = "standard",
-) {
-  return {
-    headerStyle: { backgroundColor: theme.background },
-    headerTintColor: theme.primary,
-    headerTitleStyle: {
-      fontFamily: fontFamilies.heading.bold,
-      fontSize: fontSize["3xl"],
-      color: title === "accent" ? theme.primary : theme.foreground,
-    },
-    headerShadowVisible: true,
-    contentStyle: { backgroundColor: theme.background },
-    sceneStyle: { backgroundColor: theme.background },
-  };
-}
-
-export function HeaderBackButton({
-  onPress,
-  disabled,
-}: {
+type HeaderAction = {
+  label: string;
+  icon: LucideIcon;
   onPress: () => void;
   disabled?: boolean;
-}) {
-  const theme = useTheme();
-  return (
-    <Button
-      hitSlop={8}
-      accessibilityLabel="Back"
-      variant="ghost"
-      size="bare"
-      disabled={disabled}
-      onPress={onPress}
-    >
-      <ArrowBigLeft color={theme.primary} size={28} />
-    </Button>
-  );
-}
+};
 
-export function ClientHeaderActions({
-  onSearch,
-  onAdd,
-}: {
-  onSearch: () => void;
-  onAdd: () => void;
-}) {
-  const theme = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={styles.headerActions}>
-      <Button
-        size="bare"
-        variant="ghost"
-        accessibilityLabel="Search clients"
-        hitSlop={8}
-        onPress={onSearch}
-      >
-        <Search color={theme.primary} size={25} />
-      </Button>
-      <Button
-        size="bare"
-        variant="ghost"
-        accessibilityLabel="Add client"
-        hitSlop={8}
-        onPress={onAdd}
-      >
-        <UserRoundPlus color={theme.primary} size={26} />
-      </Button>
-    </View>
-  );
-}
+type PageHeaderProps = {
+  title: string;
+  dateLabel?: string;
+  backButton?: Pick<HeaderAction, "onPress" | "disabled">;
+  buttons?: HeaderAction[];
+};
 
-export function SettingsHeaderButton({ onPress }: { onPress: () => void }) {
-  const styles = useStyles();
-  return (
-    <Button
-      variant="ghost"
-      size="bare"
-      accessibilityLabel="Settings"
-      onPress={onPress}
-      style={styles.settingsButton}
-    >
-      <Text style={styles.settingsIcon}>⚙</Text>
-    </Button>
-  );
-}
-
-export function ToolsHeader({
+export function PageHeader({
   title,
   dateLabel,
-}: {
-  title: string;
-  dateLabel: string;
-}) {
+  backButton,
+  buttons,
+}: PageHeaderProps) {
   const styles = useStyles();
   return (
-    <View style={styles.hero}>
-      <View style={styles.dateLine}>
-        <CalendarDays size={15} color={styles.asOf.color} />
-        <Text style={styles.asOf}>{dateLabel}</Text>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
+      <View style={styles.card}>
+        {backButton && (
+          <HeaderButton icon={ArrowBigLeft} label="Back" {...backButton} />
+        )}
+        <View style={styles.heading}>
+          {dateLabel && (
+            <View style={styles.dateLine}>
+              <CalendarDays size={15} color={styles.date.color} />
+              <Text style={styles.date}>{dateLabel}</Text>
+            </View>
+          )}
+          <Text header accessibilityRole="header" style={styles.title}>
+            {title}
+          </Text>
+        </View>
+        {buttons?.map((button) => (
+          <HeaderButton key={button.label} {...button} />
+        ))}
       </View>
-      <Text header accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
-    </View>
+    </SafeAreaView>
+  );
+}
+
+function HeaderButton({ label, icon: Icon, onPress, disabled }: HeaderAction) {
+  const styles = useStyles();
+  return (
+    <Button
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      size="bare"
+      variant="ghost"
+      style={styles.button}
+    >
+      <Icon size={24} color={styles.title.color} />
+    </Button>
   );
 }
 
 const useStyles = makeStyles((theme) => ({
-  headerActions: {
-    paddingRight: 16,
-    paddingVertical: 4,
+  container: {
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    paddingBottom: 10,
+    backgroundColor: theme.background,
+  },
+  card: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 18,
-  },
-  settingsButton: { paddingHorizontal: 16 },
-  settingsIcon: { color: theme.primary, fontSize: 20 },
-  hero: {
+    gap: 4,
     paddingHorizontal: 22,
     paddingVertical: 14,
     borderRadius: 20,
     backgroundColor: theme.primary,
   },
+  heading: { flex: 1 },
+  button: { width: 44 },
   dateLine: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     marginBottom: 3,
   },
-  asOf: { fontSize: 13, color: theme.primaryForeground },
+  date: { fontSize: 13, color: theme.primaryForeground },
   title: { fontSize: 38, color: theme.primaryForeground },
 }));

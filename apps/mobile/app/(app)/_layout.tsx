@@ -1,6 +1,6 @@
 import { Stack, router, Redirect } from "expo-router";
 import { useTheme } from "@/lib/theme-context";
-import { HeaderBackButton, pageOptions } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useLock } from "@/lib/lock-context";
 
 /**
@@ -17,10 +17,16 @@ export default function AppLayout() {
   return (
     <Stack
       screenOptions={{
-        ...pageOptions(theme),
-        headerLeft: () => <HeaderBackButton onPress={() => router.back()} />,
+        contentStyle: { backgroundColor: theme.background },
+        header: ({ options, route }) => (
+          <PageHeader
+            title={options.title ?? route.name}
+            backButton={{ onPress: () => router.back() }}
+          />
+        ),
       }}
     >
+      <Stack.Screen name="settings" options={{ title: "Settings" }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
     </Stack>
   );

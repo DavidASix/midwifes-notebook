@@ -1,4 +1,4 @@
-import { ToolsHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useState, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import {
@@ -7,7 +7,6 @@ import {
   CalendarCheck,
   CalendarRange,
 } from "lucide-react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { FormChoiceGroup } from "@/components/ui/FormChoiceGroup";
 import { FormDateField } from "@/components/ui/FormDateField";
 import { FormTextField } from "@/components/ui/FormTextField";
@@ -125,7 +124,12 @@ export default function ToolsScreen() {
   }
 
   return (
-    <SafeAreaView edges={["top"]} style={styles.screen}>
+    <View style={styles.screen}>
+      <PageHeader
+        title="Pregnancy dating"
+        dateLabel={`As of ${formatDate(today)}`}
+      />
+
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -133,10 +137,6 @@ export default function ToolsScreen() {
         overScrollMode="auto"
         keyboardShouldPersistTaps="handled"
       >
-        <ToolsHeader
-          title="Pregnancy dating"
-          dateLabel={`As of ${formatDate(today)}`}
-        />
         <View style={styles.body}>
           <View style={styles.inputs}>
             <FormChoiceGroup
@@ -239,14 +239,14 @@ export default function ToolsScreen() {
           )}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const useStyles = makeStyles((theme) => ({
   screen: { flex: 1, backgroundColor: theme.background },
   scroll: { flex: 1 },
-  content: { flexGrow: 1, padding: 14, gap: 10 },
+  content: { flexGrow: 1, paddingHorizontal: 14, paddingBottom: 14 },
   ruler: {
     flexDirection: "row",
     alignItems: "flex-end",

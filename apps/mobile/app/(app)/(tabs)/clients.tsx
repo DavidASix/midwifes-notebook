@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import { router, useFocusEffect, useNavigation } from "expo-router";
-import { Search, X } from "lucide-react-native";
+import { Search, UserRoundPlus, X } from "lucide-react-native";
 import { isNull } from "drizzle-orm";
 
 import { getDb } from "@/db";
@@ -26,7 +26,7 @@ import {
   type ClientStatusFilter,
 } from "@/lib/client-list";
 import { makeStyles } from "@/lib/make-styles";
-import { ClientHeaderActions } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { fontFamilies, fontSize } from "@/lib/themes";
 
 import { ClientListView } from "@/components/ClientListView";
@@ -63,10 +63,21 @@ export default function ClientsScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerRight: () => (
-        <ClientHeaderActions
-          onSearch={() => setIsSearchOpen(true)}
-          onAdd={() => router.push("/clients/new")}
+      header: () => (
+        <PageHeader
+          title="Clients"
+          buttons={[
+            {
+              label: "Search clients",
+              icon: Search,
+              onPress: () => setIsSearchOpen(true),
+            },
+            {
+              label: "Add client",
+              icon: UserRoundPlus,
+              onPress: () => router.push("/clients/new"),
+            },
+          ]}
         />
       ),
     });

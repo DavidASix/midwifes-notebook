@@ -3,10 +3,11 @@ import {
   Calculator,
   CalendarDays,
   ChartColumn,
+  Settings,
   Users,
 } from "lucide-react-native";
 import { useTheme } from "@/lib/theme-context";
-import { pageOptions, SettingsHeaderButton } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function TabsLayout() {
   const theme = useTheme();
@@ -14,7 +15,10 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: true,
-        ...pageOptions(theme),
+        sceneStyle: { backgroundColor: theme.background },
+        header: ({ options, route }) => (
+          <PageHeader title={options.title ?? route.name} />
+        ),
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.mutedForeground,
         tabBarStyle: {
@@ -38,7 +42,6 @@ export default function TabsLayout() {
         options={{
           title: "Clients",
           tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
-          ...pageOptions(theme, "accent"),
         }}
       />
       <Tabs.Screen
@@ -57,8 +60,17 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <ChartColumn color={color} size={size} />
           ),
-          headerRight: () => (
-            <SettingsHeaderButton onPress={() => router.push("/settings")} />
+          header: () => (
+            <PageHeader
+              title="Statistics"
+              buttons={[
+                {
+                  label: "Settings",
+                  icon: Settings,
+                  onPress: () => router.push("/settings"),
+                },
+              ]}
+            />
           ),
         }}
       />

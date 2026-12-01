@@ -35,8 +35,9 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
 
 **Components**
 
-- Page headers share navigation title styles, back and tab actions, and the Tools title card in
-  [PageHeader](../apps/mobile/src/components/ui/PageHeader.tsx).
+- Page headers use the rounded primary-color card and 38-point serif title from Tools. The shared
+  [PageHeader](../apps/mobile/src/components/ui/PageHeader.tsx) supports a leading back button, trailing action
+  buttons, and a date above the title on Tools.
 - Sheet headings use [SheetHeader](../apps/mobile/src/components/ui/SheetHeader.tsx)
 - Status badges: pill-shaped, uppercase, small text, low-contrast fill
 - Bottom tab bar: icons and labels use `primary` for the selected tab and `mutedForeground` for inactive tabs.

@@ -11,7 +11,7 @@ import { AppToast } from "@/components/AppToast";
 import { useAppFonts } from "@/hooks/useAppFonts";
 
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
-import { HeaderBackButton, pageOptions } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { LockProvider } from "@/lib/lock-context";
 
 SplashScreen.preventAutoHideAsync();
@@ -23,8 +23,13 @@ function RootLayoutContent() {
       <Stack
         initialRouteName={"onboarding"}
         screenOptions={{
-          ...pageOptions(theme),
-          headerLeft: () => <HeaderBackButton onPress={() => router.back()} />,
+          contentStyle: { backgroundColor: theme.background },
+          header: ({ options, route }) => (
+            <PageHeader
+              title={options.title ?? route.name}
+              backButton={{ onPress: () => router.back() }}
+            />
+          ),
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
