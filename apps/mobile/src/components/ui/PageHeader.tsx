@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { ChevronLeft, type LucideIcon } from "lucide-react-native";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,14 +16,43 @@ type HeaderAction = {
 
 type PageHeaderProps = {
   title: string;
+  label?: string;
   dateLabel?: string;
   backButton?: Pick<HeaderAction, "onPress" | "disabled">;
   buttons?: HeaderAction[];
 };
 
+export function pageHeaderOptions(
+  title: string,
+  label: string,
+  buttons?: HeaderAction[],
+) {
+  return {
+    headerShown: true,
+    header: () => <PageHeader title={title} label={label} buttons={buttons} />,
+  };
+}
+
+export function stackHeaderOptions(
+  title: string,
+  backButton: NonNullable<PageHeaderProps["backButton"]> = {
+    onPress: () => router.back(),
+  },
+  label?: string,
+) {
+  return {
+    title,
+    headerShown: true,
+    header: () => (
+      <PageHeader title={title} label={label} backButton={backButton} />
+    ),
+  };
+}
+
 export function PageHeader({
   title,
-  dateLabel: label,
+  dateLabel,
+  label = dateLabel,
   backButton,
   buttons,
 }: PageHeaderProps) {
