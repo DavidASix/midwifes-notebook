@@ -1,42 +1,18 @@
-import { useCallback, useState } from "react";
-import { useFocusEffect } from "expo-router";
-import {
-  fetchCalendarEvents,
-  type CalendarEvent,
-  type CalendarQuery,
-} from "@/lib/calendar-events";
+import { useCallback } from "react";
+import { fetchCalendarEvents, type CalendarQuery } from "@/lib/calendar-events";
+import { useFocusedQuery } from "./useFocusedQuery";
 
-type CalendarResult = { key: string; events: CalendarEvent[] | null };
-
-/** Refreshes on focus and ignores reads superseded by a filter change or navigation. */
+/** Reloads events for the selected calendar range and care scope. */
 export function useCalendarEvents({
   startDate,
   endDate,
   careScope,
 }: CalendarQuery) {
-  const [result, setResult] = useState<CalendarResult>();
-  const [attempt, setAttempt] = useState(0);
-  const key = [startDate, endDate, careScope, attempt].join("/");
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      fetchCalendarEvents({ startDate, endDate, careScope }).then(
-        (events) => {
-          if (active) setResult({ key, events });
-        },
-        () => {
-          if (active) setResult({ key, events: null });
-        },
-      );
-      return () => {
-        active = false;
-      };
-    }, [startDate, endDate, careScope, key]),
+  const { data: events, retry } = useFocusedQuery(
+    useCallback(
+      () => fetchCalendarEvents({ startDate, endDate, careScope }),
+      [startDate, endDate, careScope],
+    ),
   );
-  const current = result?.key === key ? result : undefined;
-  return {
-    events: current?.events,
-    failed: current?.events === null,
-    retry: () => setAttempt((value) => value + 1),
-  };
+  return { events, failed: events === null, retry };
 }
