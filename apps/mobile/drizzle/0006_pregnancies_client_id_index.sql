@@ -1,0 +1,1 @@
+CREATE INDEX `pregnancies_client_id_idx` ON `pregnancies` (`client_id`);

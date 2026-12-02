@@ -1,5 +1,11 @@
 import { relations, sql } from "drizzle-orm";
-import { check, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  check,
+  index,
+  integer,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
 import { createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -66,6 +72,7 @@ export const pregnancies = sqliteTable(
     deletedAt: text("deleted_at"),
   },
   (table) => [
+    index("pregnancies_client_id_idx").on(table.clientId),
     check(
       "pregnancies_delivery_method_check",
       sql`${table.deliveryMethod} IN (${sql.raw(joinSqlValues(deliveryMethods))})`,
