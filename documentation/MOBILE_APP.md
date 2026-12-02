@@ -4,7 +4,7 @@ Midwives and doulas can manage client records offline without an account. The pr
 
 ## Entry and navigation
 
-On first launch, swipe or continue through Welcome, feature highlights and lock selection. Complete key setup before entering Clients, the default tab. The [route tree](../apps/mobile/app/) contains onboarding, the lock route and the application stack. Keep the tabs group for Tools, Clients, Calendar and Statistics. Push detail, edit and settings routes outside that group. Settings opens from the Statistics header. See [lock behavior](MOBILE/LOCKING.md).
+On first launch, swipe or continue through Welcome, feature highlights and lock selection. Complete key setup before entering Clients, the default tab. The [route tree](../apps/mobile/app/) contains onboarding, the lock route and the application stack. Keep the tabs group for Tools, Clients, Calendar and Statistics. Push detail, edit and settings routes outside that group. Settings opens from the Statistics header. When the notebook is locked, tap **Unlock notebook** at the bottom of the lock screen to authenticate. See [lock behavior](MOBILE/LOCKING.md).
 
 ## Clients
 
@@ -25,7 +25,7 @@ Preserve the selected detail tab after creating, editing or archiving a record. 
 
 ## Settings
 
-Settings groups preferences under Appearance, Security and Help & about. Appearance shows the current Light or Dark selection. Security explains device authentication availability and shows Lock now when app lock is enabled. Help & about opens a support email draft, the product website and the developer website. Planned options include persistent appearance, accent color, mailing-list email and onboarding replay.
+Settings groups preferences under Appearance, Security and Help & about. Appearance shows the current Light or Dark selection. Security explains device authentication availability. When app lock is enabled, a Lock now button with a padlock icon appears at the bottom of Settings. Help & about opens a support email draft, the product website and the developer website. Planned options include persistent appearance, accent color, mailing-list email and onboarding replay.
 
 ## Tools
 

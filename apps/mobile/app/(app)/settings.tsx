@@ -3,9 +3,10 @@ import { Stack } from "expo-router";
 import { stackHeaderOptions } from "@/components/ui/PageHeader";
 import { Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
 import { useEffect, useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
 
-import { ArrowUpRight, Mail } from "lucide-react-native";
+import { ArrowUpRight, LockKeyhole, Mail } from "lucide-react-native";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { Button } from "@/components/ui/Button";
@@ -51,6 +52,7 @@ async function openLink(link: (typeof supportLinks)[number]) {
 }
 
 export default function SettingsScreen() {
+  const insets = useSafeAreaInsets();
   const { lock } = useLock();
   const toggleTheme = useToggleTheme();
   const styles = useStyles();
@@ -96,7 +98,13 @@ export default function SettingsScreen() {
   const toggleDisabled = updating || (!biometricAvailable && !lockEnabled);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.container,
+        { paddingBottom: 20 + insets.bottom },
+      ]}
+    >
       <Stack.Screen
         options={stackHeaderOptions("Settings", undefined, "Preferences")}
       />
@@ -137,16 +145,6 @@ export default function SettingsScreen() {
             disabled={toggleDisabled}
           />
         </View>
-        {lockEnabled && (
-          <Button
-            title="Lock now"
-            size="compact"
-            variant="secondary"
-            style={styles.lockAction}
-            onPress={lock}
-            disabled={updating}
-          />
-        )}
       </View>
       <View>
         <Text accessibilityRole="header" style={styles.sectionHeader}>
@@ -174,13 +172,25 @@ export default function SettingsScreen() {
           </Button>
         ))}
       </View>
+      {lockEnabled && (
+        <Button
+          title="Lock now"
+          icon={
+            <LockKeyhole color={theme.primary} size={18} strokeWidth={1.75} />
+          }
+          variant="secondary"
+          style={styles.lockAction}
+          onPress={lock}
+          disabled={updating}
+        />
+      )}
     </ScrollView>
   );
 }
 
 const useStyles = makeStyles((theme) => ({
   screen: { flex: 1, backgroundColor: theme.background },
-  container: { padding: 20, paddingTop: 24, gap: 28 },
+  container: { flexGrow: 1, padding: 20, paddingTop: 24, gap: 28 },
   sectionHeader: {
     fontFamily: fontFamilies.base.bold,
     fontSize: fontSize.xs,
@@ -213,5 +223,5 @@ const useStyles = makeStyles((theme) => ({
   },
   linkLabel: { flex: 1 },
   linkButton: { alignItems: "stretch" },
-  lockAction: { alignSelf: "flex-start", minHeight: 44, marginTop: 8 },
+  lockAction: { marginTop: "auto" },
 }));
