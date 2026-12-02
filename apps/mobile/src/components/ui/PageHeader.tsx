@@ -21,6 +21,7 @@ type PageHeaderProps = {
   buttons?: HeaderAction[];
 };
 
+/** Configures a tab to show the shared header with optional context and trailing actions. */
 export function pageHeaderOptions(
   title: string,
   label?: string,
@@ -32,6 +33,11 @@ export function pageHeaderOptions(
   };
 }
 
+/**
+ * Configures a stack screen to show the shared header and navigate back by default.
+ * @param backButton Override the back action or disable it while work is pending.
+ * @param label Optional context displayed above the title.
+ */
 export function stackHeaderOptions(
   title: string,
   backButton: NonNullable<PageHeaderProps["backButton"]> = {
@@ -48,6 +54,7 @@ export function stackHeaderOptions(
   };
 }
 
+/** Renders page chrome within the safe area and reserves the tab label line while context loads. */
 export function PageHeader({
   title,
   label,
@@ -104,6 +111,7 @@ export function PageHeader({
   );
 }
 
+/** Gives each icon-only page action an accessible label and a 44-point touch target. */
 function HeaderButton({
   label,
   icon: Icon,

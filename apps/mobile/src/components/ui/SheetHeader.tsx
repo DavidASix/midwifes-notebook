@@ -20,6 +20,7 @@ type SheetHeaderProps = {
   buttons?: SheetAction[];
 };
 
+/** Uses a single-line title beside sheet actions and allows the title to wrap in an introductory header. */
 export function SheetHeader({
   title,
   description,
@@ -51,6 +52,7 @@ export function SheetHeader({
   );
 }
 
+/** Renders an accessible sheet action, using a smaller icon when visible text accompanies it. */
 function SheetActionButton({
   label,
   icon: Icon,
