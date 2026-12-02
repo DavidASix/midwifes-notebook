@@ -40,6 +40,7 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
   Every page reserves the same header height (88 points at default text size) with 14 points of vertical padding. The shared
   [PageHeader](../apps/mobile/src/components/ui/PageHeader.tsx) uses a 24-point back chevron, trailing action
   buttons in the primary color with 44-point touch targets, and a small muted context label 4 points above tab titles. Tools uses the reference date for its label.
+  Tab headers reserve the label line while counts load and apply the current safe-area insets on their first render.
   Settings shows “Preferences” above its title. Other stack headers center the title vertically beside the Back button.
 - Sheet headings use [SheetHeader](../apps/mobile/src/components/ui/SheetHeader.tsx)
 - Status badges: pill-shaped, uppercase, small text, low-contrast fill

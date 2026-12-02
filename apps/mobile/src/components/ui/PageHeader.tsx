@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { ChevronLeft, type LucideIcon } from "lucide-react-native";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { fontFamilies } from "@/lib/themes";
@@ -56,10 +56,16 @@ export function PageHeader({
 }: PageHeaderProps) {
   const styles = useStyles();
   const { fontScale } = useWindowDimensions();
+  const { top, left, right } = useSafeAreaInsets();
   // Reserve the label and title space on every page, including at larger text sizes.
   const height = 28 + Math.ceil(60 * Math.max(1, fontScale));
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
+    <View
+      style={[
+        styles.safeArea,
+        { paddingTop: top, paddingLeft: left, paddingRight: right },
+      ]}
+    >
       <View style={[styles.container, { height }]}>
         {backButton && (
           <HeaderButton
@@ -70,9 +76,14 @@ export function PageHeader({
           />
         )}
         <View style={styles.heading}>
-          {label && (
-            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.label}>
-              {label}
+          {(!backButton || label) && (
+            <Text
+              accessible={Boolean(label)}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={styles.label}
+            >
+              {label ?? " "}
             </Text>
           )}
           <Text
@@ -89,7 +100,7 @@ export function PageHeader({
           <HeaderButton key={button.label} {...button} />
         ))}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
