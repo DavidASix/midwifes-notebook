@@ -1,11 +1,16 @@
 import { pageHeaderOptions } from "@/components/ui/PageHeader";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Platform,
   ScrollView,
+  StyleSheet,
   I18nManager,
   View,
   useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ViewToken,
 } from "react-native";
 import Animated, {
   interpolateColor,
@@ -53,6 +58,44 @@ const tabGap = 28;
 const views = ["Calendar", "Agenda"] as const;
 type CalendarView = (typeof views)[number];
 
+/** Finds the first event date on or after the browsing date, or the last event date if browsing beyond the list. */
+function agendaDateFor(sections: { title: string }[], date: string) {
+  return (
+    sections.find(({ title }) => title >= date)?.title ?? sections.at(-1)?.title
+  );
+}
+
+/** Covers a pane while its list moves to a new date. */
+function CalendarPane({
+  children,
+  loading,
+  message,
+}: {
+  children: React.ReactNode;
+  loading: boolean;
+  message: string;
+}) {
+  const styles = useStyles();
+  return (
+    <View style={styles.pane}>
+      <View
+        style={styles.pane}
+        accessibilityElementsHidden={loading}
+        importantForAccessibility={loading ? "no-hide-descendants" : "auto"}
+      >
+        {children}
+      </View>
+      {loading && (
+        <View style={styles.paneLoading}>
+          <StateView message={message}>
+            <ActivityIndicator />
+          </StateView>
+        </View>
+      )}
+    </View>
+  );
+}
+
 /** Exposes a day as a button only when it opens an event sheet. */
 function CalendarDay({
   date,
@@ -78,21 +121,31 @@ function CalendarDay({
   );
 }
 
-/** Wix fixes its month range around the first current date supplied to a mounted list. */
+/** Starts the list at the requested month and covers it until the first grid lays out. */
 function MonthList({
   today,
   current,
+  jumpPending,
   ...props
-}: CalendarListProps & { today: string; current: string }) {
+}: CalendarListProps & {
+  today: string;
+  current: string;
+  jumpPending: boolean;
+}) {
+  const [isReady, setIsReady] = useState(false);
+  const onHeaderLayout = useCallback(() => setIsReady(true), []);
   const [initialMonth] = useState(() => monthNumber(current));
   const offset = initialMonth - monthNumber(today);
   return (
-    <CalendarList
-      {...props}
-      current={current}
-      pastScrollRange={monthRange + offset}
-      futureScrollRange={monthRange - offset}
-    />
+    <CalendarPane loading={jumpPending || !isReady} message="Loading calendar…">
+      <CalendarList
+        {...props}
+        current={current}
+        pastScrollRange={monthRange + offset}
+        futureScrollRange={monthRange - offset}
+        onHeaderLayout={onHeaderLayout}
+      />
+    </CalendarPane>
   );
 }
 
@@ -109,10 +162,18 @@ export default function CalendarScreen() {
   const [mode, setMode] = useState<CalendarView>("Calendar");
   const [careScope, setCareScope] = useState<CalendarCareScope>("in-care");
   const [anchor, setAnchor] = useState(today);
+  const [calendarRevision, setCalendarRevision] = useState(0);
+  const [calendarJumpPending, setCalendarJumpPending] = useState(false);
+  const [agendaAnchor, setAgendaAnchor] = useState(today);
+  const [agendaJumpDate, setAgendaJumpDate] = useState<string>();
+  const [visibleAgendaDates, setVisibleAgendaDates] = useState<string[]>([]);
+  const [agendaHeight, setAgendaHeight] = useState(0);
+  const [agendaAtEnd, setAgendaAtEnd] = useState(false);
 
   // Pager refs
   const activeMode = useRef<CalendarView>("Calendar");
   const browsingDate = useRef(today);
+  const visibleCalendarMonth = useRef(monthNumber(today));
   const pager = useRef<ScrollView>(null);
 
   // Pager animation
@@ -148,7 +209,7 @@ export default function CalendarScreen() {
   }));
 
   // Calendar and agenda data
-  const window = useMemo(() => {
+  const { startDate, endDate } = useMemo(() => {
     const date = fromIsoDate(today);
     return {
       startDate: toIsoDate(
@@ -159,7 +220,24 @@ export default function CalendarScreen() {
       ),
     };
   }, [today]);
-  const { events, failed, retry } = useCalendarEvents({ ...window, careScope });
+  useLayoutEffect(() => {
+    const date = browsingDate.current;
+    const clampedDate =
+      date < startDate ? startDate : date > endDate ? endDate : date;
+    browsingDate.current = clampedDate;
+    visibleCalendarMonth.current = monthNumber(clampedDate);
+    setAnchor(clampedDate);
+    setCalendarJumpPending(false);
+    setAgendaAnchor(clampedDate);
+    setAgendaJumpDate(undefined);
+    setVisibleAgendaDates([]);
+    setAgendaAtEnd(false);
+  }, [startDate, endDate]);
+  const { events, failed, retry } = useCalendarEvents({
+    startDate,
+    endDate,
+    careScope,
+  });
   const currentMonth = today.slice(0, 7);
   const headerLabel = useMemo(() => {
     if (!events) return undefined;
@@ -198,20 +276,79 @@ export default function CalendarScreen() {
   // Known offsets let AgendaList jump directly to dates outside its render window.
   const rowHeight = Math.ceil(62 * Math.max(1, fontScale));
   const headerHeight = Math.ceil(36 * Math.max(1, fontScale));
-  const layouts = useMemo(() => {
+  const { layouts, agendaOffsets, agendaContentHeight } = useMemo(() => {
     let offset = 0;
-    return sections.flatMap(({ data }) =>
-      [headerHeight, ...data.map(() => rowHeight), 0].map((length) => {
+    const agendaOffsets = new Map<string, number>();
+    const layouts = sections.flatMap(({ title, data }) => {
+      agendaOffsets.set(title, offset);
+      return [headerHeight, ...data.map(() => rowHeight), 0].map((length) => {
         const layout = { length, offset };
         offset += length;
         return layout;
-      }),
-    );
+      });
+    });
+    return { layouts, agendaOffsets, agendaContentHeight: offset };
   }, [sections, headerHeight, rowHeight]);
-  const agendaDate =
-    sections.find((section) => section.title >= anchor)?.title ??
-    sections.at(-1)?.title ??
-    anchor;
+  const agendaDate = agendaDateFor(sections, anchor);
+  const nextAgendaDate = agendaDateFor(sections, agendaAnchor);
+  /** Checks whether the target leads the viewport or is visible where the list ends before it can reach the top. */
+  const isAgendaDateReady = useCallback(
+    (date: string) => {
+      if (date === visibleAgendaDates[0]) return true;
+      const maxOffset = Math.max(0, agendaContentHeight - agendaHeight);
+      return (
+        agendaHeight > 0 &&
+        (agendaAtEnd || maxOffset === 0) &&
+        (agendaOffsets.get(date) ?? -1) >= maxOffset &&
+        visibleAgendaDates.includes(date)
+      );
+    },
+    [
+      agendaAtEnd,
+      agendaContentHeight,
+      agendaHeight,
+      agendaOffsets,
+      visibleAgendaDates,
+    ],
+  );
+  const agendaJumpReady =
+    agendaJumpDate !== undefined && isAgendaDateReady(agendaJumpDate);
+  useLayoutEffect(() => {
+    if (agendaJumpReady) setAgendaJumpDate(undefined);
+  }, [agendaJumpReady]);
+  const isAgendaLoading =
+    mode === "Calendar"
+      ? nextAgendaDate !== undefined && !isAgendaDateReady(nextAgendaDate)
+      : agendaJumpDate !== undefined && !agendaJumpReady;
+
+  /** Tracks when Agenda reaches its scroll limit so the last sections can finish loading. */
+  const onAgendaScroll = useCallback(
+    ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
+      setAgendaAtEnd(
+        contentOffset.y + layoutMeasurement.height >= contentSize.height - 1,
+      );
+    },
+    [],
+  );
+
+  /** Records visible dates in list order, combining section headers and event rows for the same day. */
+  const onAgendaViewabilityChanged = useCallback(
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      const dates = Array.from(
+        new Set<string>(
+          viewableItems.map(({ item }) => item.date ?? item.title),
+        ),
+      );
+      setVisibleAgendaDates((previous) =>
+        dates.length === previous.length &&
+        dates.every((date, index) => date === previous[index])
+          ? previous
+          : dates,
+      );
+    },
+    [],
+  );
   const calendarTheme = {
     calendarBackground: theme.background,
     backgroundColor: theme.background,
@@ -224,12 +361,33 @@ export default function CalendarScreen() {
     textMonthFontFamily: fontFamilies.heading.bold,
     textMonthFontSize: 23,
   };
-  const selectView = useCallback((view: CalendarView) => {
-    if (activeMode.current === view) return;
-    setAnchor(browsingDate.current);
-    activeMode.current = view;
-    setMode(view);
-  }, []);
+  /** Commits the pane switch and sends the destination list to the date the user was browsing. */
+  const selectView = useCallback(
+    (view: CalendarView) => {
+      if (activeMode.current === view) return;
+      const date = browsingDate.current;
+      setAnchor(date);
+      if (view === "Calendar") setAgendaAnchor(date);
+      if (
+        view === "Calendar" &&
+        monthNumber(date) !== visibleCalendarMonth.current
+      ) {
+        visibleCalendarMonth.current = monthNumber(date);
+        setCalendarRevision((revision) => revision + 1);
+      }
+      const destination =
+        view === "Agenda" ? agendaDateFor(sections, date) : undefined;
+      setAgendaJumpDate(
+        destination && !isAgendaDateReady(destination)
+          ? destination
+          : undefined,
+      );
+      setCalendarJumpPending(false);
+      activeMode.current = view;
+      setMode(view);
+    },
+    [sections, isAgendaDateReady],
+  );
 
   // Programmatic scrolls and finger swipes both report offsets, even when Android
   // omits momentum-end. Update the date and page semantics after the slide.
@@ -246,9 +404,21 @@ export default function CalendarScreen() {
     }
   });
 
+  /** Saves the active pane’s browsing date and prepares the other pane for a possible jump. */
+  const updateBrowsingDate = useCallback((date: string) => {
+    browsingDate.current = date;
+    if (activeMode.current === "Agenda") {
+      setCalendarJumpPending(
+        monthNumber(date) !== visibleCalendarMonth.current,
+      );
+    } else {
+      setAgendaAnchor(date);
+    }
+  }, []);
+
   /** Opens the whole day from Calendar or the specified event from Agenda. */
   function openDate(date: string, eventId?: string) {
-    browsingDate.current = date;
+    updateBrowsingDate(date);
     router.push({
       pathname: "/calendar-events",
       params: { date, careScope, ...(eventId && { eventId }) },
@@ -270,60 +440,74 @@ export default function CalendarScreen() {
         <MonthList
           calendarWidth={pageWidth}
           today={today}
-          key={theme.background}
+          key={`${theme.background}/${calendarRevision}`}
           current={anchor}
+          jumpPending={calendarJumpPending}
           dayComponent={CalendarDay}
           markingType="multi-dot"
           markedDates={markedDates}
           theme={calendarTheme}
           onVisibleMonthsChange={(months) => {
-            if (activeMode.current !== "Calendar") return;
             const visible = months[0]?.dateString;
-            if (
-              visible &&
-              visible.slice(0, 7) !== browsingDate.current.slice(0, 7)
-            )
-              browsingDate.current = visible.slice(0, 7) + "-01";
+            if (!visible) return;
+            visibleCalendarMonth.current = monthNumber(visible);
+            if (activeMode.current === "Agenda") {
+              setCalendarJumpPending(
+                monthNumber(browsingDate.current) !==
+                  visibleCalendarMonth.current,
+              );
+              return;
+            }
+            if (visible.slice(0, 7) !== browsingDate.current.slice(0, 7))
+              updateBrowsingDate(visible.slice(0, 7) + "-01");
           }}
           onDayPress={({ dateString }) => {
             if (markedDates[dateString]) openDate(dateString);
           }}
         />
       );
-    if (sections.length === 0)
+    if (!agendaDate)
       return <StateView message="No calendar events for these clients." />;
     return (
-      <CalendarProvider
-        date={agendaDate}
-        onDateChanged={(date) => {
-          if (activeMode.current === "Agenda") browsingDate.current = date;
-        }}
-      >
-        <AgendaList
-          sections={sections}
-          scrollToNextEvent
-          keyExtractor={(item: CalendarEvent) => item.id}
-          getItemLayout={(_, index) => ({ ...layouts[index], index })}
-          renderSectionHeader={(title) => (
-            <View style={[styles.section, { height: headerHeight }]}>
-              <Text>{dateFormatter.format(fromIsoDate(String(title)))}</Text>
-            </View>
-          )}
-          renderItem={({ item }: { item: CalendarEvent }) => (
-            <Button
-              variant="ghost"
-              size="bare"
-              style={[styles.row, { height: rowHeight }]}
-              onPress={() => openDate(item.date, item.id)}
-            >
-              <Text header numberOfLines={1} style={styles.name}>
-                {item.clientName}
-              </Text>
-              <Text>{item.label}</Text>
-            </Button>
-          )}
-        />
-      </CalendarProvider>
+      <CalendarPane loading={isAgendaLoading} message="Loading agenda…">
+        <CalendarProvider
+          date={agendaDate}
+          onDateChanged={(date) => {
+            if (activeMode.current === "Agenda") updateBrowsingDate(date);
+          }}
+        >
+          <AgendaList
+            sections={sections}
+            onViewableItemsChanged={onAgendaViewabilityChanged}
+            onLayout={(event) =>
+              setAgendaHeight(event.nativeEvent.layout.height)
+            }
+            onScroll={onAgendaScroll}
+            scrollEventThrottle={16}
+            scrollToNextEvent
+            keyExtractor={(item: CalendarEvent) => item.id}
+            getItemLayout={(_, index) => ({ ...layouts[index], index })}
+            renderSectionHeader={(title) => (
+              <View style={[styles.section, { height: headerHeight }]}>
+                <Text>{dateFormatter.format(fromIsoDate(String(title)))}</Text>
+              </View>
+            )}
+            renderItem={({ item }: { item: CalendarEvent }) => (
+              <Button
+                variant="ghost"
+                size="bare"
+                style={[styles.row, { height: rowHeight }]}
+                onPress={() => openDate(item.date, item.id)}
+              >
+                <Text header numberOfLines={1} style={styles.name}>
+                  {item.clientName}
+                </Text>
+                <Text>{item.label}</Text>
+              </Button>
+            )}
+          />
+        </CalendarProvider>
+      </CalendarPane>
     );
   }
 
@@ -376,7 +560,14 @@ export default function CalendarScreen() {
           options={calendarCareOptions}
           value={careScope}
           onChange={(scope) => {
-            setAnchor(browsingDate.current);
+            const date = browsingDate.current;
+            setAnchor(date);
+            visibleCalendarMonth.current = monthNumber(date);
+            setCalendarJumpPending(false);
+            setAgendaAnchor(date);
+            setAgendaJumpDate(undefined);
+            setVisibleAgendaDates([]);
+            setAgendaAtEnd(false);
             setCareScope(scope);
           }}
         />
@@ -412,6 +603,11 @@ export default function CalendarScreen() {
 }
 const useStyles = makeStyles((theme) => ({
   screen: { flex: 1, backgroundColor: theme.background },
+  pane: { flex: 1 },
+  paneLoading: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: theme.background,
+  },
   day: {
     width: 32,
     height: 32,
