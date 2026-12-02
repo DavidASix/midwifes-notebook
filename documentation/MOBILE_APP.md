@@ -43,7 +43,7 @@ Enter whole, non-negative weeks and 0–6 days. One empty age component counts a
 
 ## Planned screens
 
-Statistics currently contains a placeholder.
+Statistics summarizes the local notebook in a fixed card dashboard.
 
 ### Calendar Screen
 
@@ -55,16 +55,16 @@ Screen readers announce empty dates as text and marked dates as buttons with an 
 
 ### Statistics Screen
 
-Displays aggregated, read-only stats derived from the local SQLite database. Intended to be informative and a little fun for the midwife.
+The non-scrollable dashboard reads all non-archived clients and pregnancies on focus and when the local day changes.
+Total clients seen includes clients out of care. Added this year uses the local year of record creation.
+In care uses the Clients tab's prenatal and postpartum rules. Due within 30 days includes active clients whose
+current pregnancy is due today through day 29, and shows the earliest date in the window.
 
-Examples of stats (exact set to be defined):
-
-- Total clients seen
-- Total babies delivered
-- Most recent delivery
-- Oldest child on record
-- Breakdown by delivery method (SVD / AVD / C-Section)
-- Breakdown by feeding type
-- GBS+ rate
+Birth statistics use individually documented pregnancies marked Live birth or Delivery, outcome unknown across
+all years. Average from due date averages actual minus estimated delivery in calendar days and rounds once.
+The on-date count uses exact date matches. Median birth weight uses the available weights in grams.
+Delivery method and recorded sex use themed donut charts, with a Method / Sex selector on narrow displays.
+Short screens and enlarged text can separate Overview and Charts to keep all values reachable without scrolling.
+Percentages use known values for each field. Each chart reports its unknown or unrecorded count separately.
 
 A **gear icon** in the Statistics screen header links to the Settings page.
