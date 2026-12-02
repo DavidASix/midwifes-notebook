@@ -1,10 +1,11 @@
 import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { Stack } from "expo-router";
 import { stackHeaderOptions } from "@/components/ui/PageHeader";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
 import { useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
 
+import { ArrowUpRight, Mail } from "lucide-react-native";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { Button } from "@/components/ui/Button";
@@ -18,6 +19,36 @@ import {
   setAuthPreference,
   getOrCreateDbKey,
 } from "@/lib/locking";
+
+const supportEmail = "developer@midwifesnotebook.com";
+const supportLinks = [
+  {
+    label: "Contact & report a bug",
+    url: `mailto:${supportEmail}?subject=Midwife%27s%20Notebook`,
+    icon: Mail,
+    fallback: supportEmail,
+  },
+  {
+    label: "Midwife’s Notebook website",
+    url: "https://www.midwifesnotebook.com",
+    icon: ArrowUpRight,
+  },
+  {
+    label: "Developer website",
+    domain: "davidasix.com",
+    url: "https://davidasix.com",
+    icon: ArrowUpRight,
+  },
+];
+
+/** Show the destination when the device has no app that can open the link. */
+async function openLink(link: (typeof supportLinks)[number]) {
+  try {
+    await Linking.openURL(link.url);
+  } catch {
+    Alert.alert("Couldn't open link", link.fallback ?? link.url);
+  }
+}
 
 export default function SettingsScreen() {
   const { lock } = useLock();
@@ -117,6 +148,32 @@ export default function SettingsScreen() {
           />
         )}
       </View>
+      <View>
+        <Text accessibilityRole="header" style={styles.sectionHeader}>
+          Help &amp; about
+        </Text>
+        {supportLinks.map((link) => (
+          <Button
+            key={link.url}
+            variant="ghost"
+            size="bare"
+            accessibilityRole="link"
+            accessibilityLabel={[link.label, link.domain]
+              .filter(Boolean)
+              .join(", ")}
+            style={styles.linkButton}
+            onPress={() => openLink(link)}
+          >
+            <View style={styles.row}>
+              <Text style={[styles.rowLabel, styles.linkLabel]}>
+                {link.label}
+              </Text>
+              {link.domain && <Text style={styles.rowDesc}>{link.domain}</Text>}
+              <link.icon color={theme.primary} size={18} strokeWidth={1.75} />
+            </View>
+          </Button>
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -154,5 +211,7 @@ const useStyles = makeStyles((theme) => ({
     color: theme.mutedForeground,
     lineHeight: 19,
   },
+  linkLabel: { flex: 1 },
+  linkButton: { alignItems: "stretch" },
   lockAction: { alignSelf: "flex-start", minHeight: 44, marginTop: 8 },
 }));
