@@ -1,5 +1,5 @@
 import { getDb } from "@/db";
-import { createHistoryDatabase } from "@/test-utils/history-database";
+import { setupHistoryDatabase } from "@/test-utils/history-database";
 import { fetchCalendarEvents, type CalendarQuery } from "../calendar-events";
 
 jest.mock("@/db", () => ({ getDb: jest.fn() }));
@@ -9,12 +9,9 @@ const query: CalendarQuery = {
   endDate: "2025-12-31",
   careScope: "in-care",
 };
-let database: ReturnType<typeof createHistoryDatabase>;
-let connection: ReturnType<typeof database.open>;
+const database = setupHistoryDatabase(getDb);
+
 beforeEach(() => {
-  database = createHistoryDatabase();
-  connection = database.open();
-  jest.mocked(getDb).mockReturnValue(connection);
   database.reader.exec(`
     INSERT INTO clients (id, first_name, last_name, date_of_birth, is_active, deleted_at) VALUES
     (1, 'Ada', 'Kent', '2000-02-29', 1, NULL),
@@ -27,10 +24,6 @@ beforeEach(() => {
     INSERT INTO pregnancies (client_id, estimated_delivery_date, from_counts, deleted_at) VALUES
     (1, '2025-09-01', 1, NULL), (1, '2025-08-01', 0, '2023-01-01');
   `);
-});
-afterEach(() => {
-  connection.$client.close();
-  database.close();
 });
 
 it("returns sorted distinct same-day events, annual birthdays and one selected result per eligible client", async () => {

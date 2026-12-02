@@ -47,3 +47,26 @@ export function createHistoryDatabase() {
     },
   };
 }
+
+/** Gives each query test a fresh database and exposes its reader for suite-specific fixtures. */
+export function setupHistoryDatabase(getDb: typeof import("@/db").getDb) {
+  let database: ReturnType<typeof createHistoryDatabase>;
+  let connection: ReturnType<typeof database.open>;
+
+  beforeEach(() => {
+    database = createHistoryDatabase();
+    connection = database.open();
+    jest.mocked(getDb).mockReturnValue(connection);
+  });
+
+  afterEach(() => {
+    connection.$client.close();
+    database.close();
+  });
+
+  return {
+    get reader() {
+      return database.reader;
+    },
+  };
+}
