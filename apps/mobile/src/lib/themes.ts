@@ -69,6 +69,7 @@ export type ColorTheme = {
   secondaryForeground: string;
   muted: string;
   mutedForeground: string;
+  switchTrackOff: string;
   accent: string;
   accentForeground: string;
   destructive: string;
@@ -92,6 +93,7 @@ export const themes: Record<Theme, ColorTheme> = {
     secondaryForeground: "#fcfbf7",
     muted: "#edecea",
     mutedForeground: "#5e6c80",
+    switchTrackOff: "#74808c",
     accent: "#edf7f3",
     accentForeground: "#1a4331",
     destructive: "#dc2626",
@@ -111,6 +113,7 @@ export const themes: Record<Theme, ColorTheme> = {
     secondaryForeground: "#fcfbf7",
     muted: "#1e3329",
     mutedForeground: "#96a5b9",
+    switchTrackOff: "#788896",
     accent: "#1e3329",
     accentForeground: "#34d399",
     destructive: "#f87171",

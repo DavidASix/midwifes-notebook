@@ -1,8 +1,8 @@
+import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
-  Switch,
   View,
   type LayoutChangeEvent,
 } from "react-native";
@@ -247,7 +247,7 @@ function ClientInformationPage({
             <Text style={styles.fieldLabel}>Care status</Text>
             <Text style={styles.fieldValue}>{formatClientStatus(client)}</Text>
           </View>
-          <Switch
+          <ThemedSwitch
             accessibilityLabel="Client is in care"
             accessibilityState={{
               checked: client.isActive === 1,
@@ -255,11 +255,6 @@ function ClientInformationPage({
             }}
             disabled={isCareStatusPending}
             onValueChange={onCareStatusChange}
-            trackColor={{
-              false: styles.switchTrack.color,
-              true: styles.switchActive.color,
-            }}
-            thumbColor={styles.switchThumb.color}
             value={client.isActive === 1}
           />
         </View>
@@ -529,14 +524,5 @@ const useStyles = makeStyles((theme) => ({
   careStatusCopy: {
     flex: 1,
     gap: 2,
-  },
-  switchTrack: {
-    color: theme.muted,
-  },
-  switchActive: {
-    color: theme.secondary,
-  },
-  switchThumb: {
-    color: theme.primaryForeground,
   },
 }));
