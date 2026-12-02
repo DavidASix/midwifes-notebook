@@ -66,7 +66,8 @@ Clean, clinical minimalism with warm undertones. Intentionally approachable for 
 - Destructive actions: red (`destructive` theme token) filled buttons with high-contrast text, reserved for confirmed
   operations such as archival. Client editing presents deletion in a red outlined card with foreground heading, muted
   explanatory copy, and a trailing compact button.
-- Care-status switches: secondary emerald when active and muted when inactive; disabled while persistence is pending so
+- Native switches use ThemedSwitch with an emerald on track, a slate off track and a light thumb in both themes.
+  Disabled switches remain visible at reduced opacity. Care-status switches are disabled while persistence is pending so
   an unpersisted status is never presented as final
 - Slide-up screens: tall, rounded Gorhom sheets over a dimmed originating screen, inset 8 points from both horizontal
   edges so the underlying context remains visible at the sides as well as above; they use a compact centered drag handle

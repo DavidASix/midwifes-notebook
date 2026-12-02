@@ -25,7 +25,7 @@ Preserve the selected detail tab after creating, editing or archiving a record. 
 
 ## Settings
 
-Settings currently offers device lock, manual Lock and a theme toggle. Planned options include persistent appearance, accent color, mailing-list email and onboarding replay.
+Settings groups preferences under Appearance, Security and Help & about. Appearance shows the current Light or Dark selection. Security explains device authentication availability and shows Lock now when app lock is enabled. Help & about opens a support email draft, the product website and the developer website. Planned options include persistent appearance, accent color, mailing-list email and onboarding replay.
 
 ## Tools
 

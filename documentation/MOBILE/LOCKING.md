@@ -1,6 +1,6 @@
 # Mobile app lock
 
-The database stays encrypted in both lock modes. SecureStore holds the database key. In secure mode the OS gates access to it with device authentication. With lock off, the lock route opens the database without prompting and Settings disables manual Lock.
+The database stays encrypted in both lock modes. SecureStore holds the database key. In secure mode the OS gates access to it with device authentication. With lock off, the lock route opens the database without prompting and Settings hides Lock now.
 
 AsyncStorage holds non-sensitive onboarding state, the desired authentication preference and the mode used when the key was last stored. The latter two can differ during a preference change. Read the existing key using its stored mode and preserve its value when re-saving under the new mode. Define AsyncStorage keys and finite value enums in [async-storage.ts](../../apps/mobile/src/lib/async-storage.ts).
 

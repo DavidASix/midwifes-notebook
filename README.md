@@ -11,7 +11,7 @@ Client tracking & Pregnancy calculation, all done offline
     height="80">](https://play.google.com/store/apps/details?id=com.dave6.www.midwifeassist)
 
 ## Feature Requests
-Do you have a great idea for a new feature? Reach out [by clicking here](mailto:developer@davidasix.com?subject=Midwife%%20Assist) and tell me all about it!
+Do you have a great idea for a new feature? Reach out [by clicking here](mailto:developer@midwifesnotebook.com?subject=Midwife%27s%20Notebook) and tell me all about it!
 
 Thanks for reading, keep up the great Midwifery!
 
