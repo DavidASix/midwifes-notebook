@@ -1,16 +1,18 @@
+import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { Stack } from "expo-router";
 import { stackHeaderOptions } from "@/components/ui/PageHeader";
-import { StyleSheet, Switch, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
 
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { Button } from "@/components/ui/Button";
 import { useLock } from "@/lib/lock-context";
 import { LockType } from "@/lib/async-storage";
 import { makeStyles } from "@/lib/make-styles";
-import { useToggleTheme } from "@/lib/theme-context";
-import { fontSize, fontFamilies } from "@/lib/themes";
+import { useTheme, useToggleTheme } from "@/lib/theme-context";
+import { fontSize, fontFamilies, themes } from "@/lib/themes";
 import {
   getAuthPreference,
   setAuthPreference,
@@ -21,8 +23,11 @@ export default function SettingsScreen() {
   const { lock } = useLock();
   const toggleTheme = useToggleTheme();
   const styles = useStyles();
+  const theme = useTheme();
   const [authPref, setAuthPref] = useState<LockType | null>(null);
-  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricAvailable, setBiometricAvailable] = useState<boolean | null>(
+    null,
+  );
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
@@ -60,98 +65,94 @@ export default function SettingsScreen() {
   const toggleDisabled = updating || (!biometricAvailable && !lockEnabled);
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Stack.Screen
         options={stackHeaderOptions("Settings", undefined, "Preferences")}
       />
-      <View style={styles.section}>
-        <Text style={styles.sectionHeader}>Security</Text>
+      <View>
+        <Text accessibilityRole="header" style={styles.sectionHeader}>
+          Appearance
+        </Text>
+        <View style={styles.row}>
+          <Text style={styles.rowLabel}>Theme</Text>
+          <SegmentedControl
+            accessibilityLabel="Theme"
+            options={[
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+            value={theme === themes.dark ? "dark" : "light"}
+            onChange={toggleTheme}
+          />
+        </View>
+      </View>
+      <View>
+        <Text accessibilityRole="header" style={styles.sectionHeader}>
+          Security
+        </Text>
         <View style={styles.row}>
           <View style={styles.rowContent}>
-            <Text style={styles.rowLabel}>App Lock</Text>
+            <Text style={styles.rowLabel}>App lock</Text>
             <Text style={styles.rowDesc}>
-              Require biometric or PIN to open the app
+              {biometricAvailable === false && !lockEnabled
+                ? "Biometrics are unavailable on this device."
+                : "Require device authentication to open the app."}
             </Text>
           </View>
-          <Switch
+          <ThemedSwitch
+            accessibilityLabel="App lock"
             value={lockEnabled}
             onValueChange={handleToggleLock}
             disabled={toggleDisabled}
-            trackColor={{ true: styles.switchTrack.color }}
-            thumbColor={styles.switchThumb.color}
           />
         </View>
-        {!biometricAvailable && !lockEnabled && (
-          <Text style={styles.caveat}>
-            Biometric authentication is not available on this device.
-          </Text>
+        {lockEnabled && (
+          <Button
+            title="Lock now"
+            size="compact"
+            variant="secondary"
+            style={styles.lockAction}
+            onPress={lock}
+            disabled={updating}
+          />
         )}
       </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionHeader}>Appearance</Text>
-        <Button
-          title="Toggle theme"
-          onPress={toggleTheme}
-          variant="secondary"
-        />
-      </View>
-
-      <Button title="Lock" onPress={lock} disabled={!lockEnabled || updating} />
-    </View>
+    </ScrollView>
   );
 }
 
 const useStyles = makeStyles((theme) => ({
-  container: {
-    flex: 1,
-    padding: 20,
-    gap: 32,
-  },
-  section: {
-    gap: 4,
-  },
+  screen: { flex: 1, backgroundColor: theme.background },
+  container: { padding: 20, paddingTop: 24, gap: 28 },
   sectionHeader: {
     fontFamily: fontFamilies.base.bold,
     fontSize: fontSize.xs,
-    letterSpacing: 0.8,
-    textTransform: "uppercase" as const,
+    letterSpacing: 1,
+    textTransform: "uppercase",
     color: theme.mutedForeground,
-    marginBottom: 8,
+    marginBottom: 4,
   },
   row: {
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    paddingVertical: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 52,
+    paddingVertical: 8,
+    gap: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.border,
-    gap: 12,
   },
-  rowContent: {
-    flex: 1,
-    gap: 2,
-  },
+  rowContent: { flex: 1, gap: 4 },
   rowLabel: {
+    flexShrink: 1,
     fontFamily: fontFamilies.base.medium,
     fontSize: fontSize.md,
     color: theme.foreground,
   },
   rowDesc: {
-    fontFamily: fontFamilies.base.regular,
     fontSize: fontSize.sm,
     color: theme.mutedForeground,
-    lineHeight: 18,
+    lineHeight: 19,
   },
-  caveat: {
-    fontFamily: fontFamilies.base.regular,
-    fontSize: fontSize.xs,
-    color: theme.mutedForeground,
-    marginTop: 6,
-  },
-  switchTrack: {
-    color: theme.primary,
-  },
-  switchThumb: {
-    color: theme.primaryForeground,
-  },
+  lockAction: { alignSelf: "flex-start", minHeight: 44, marginTop: 8 },
 }));
