@@ -46,7 +46,7 @@ export async function setAuthPreference(preference: LockType): Promise<void> {
  * generating and persisting a new random key if one does not yet exist.
  *
  * The `requireAuthentication` option makes Keychain and Keystore refuse to release the value
- * without biometric or passcode verification at some point in the app session.
+ * without biometric verification at some point in the app session.
  *
  * @returns The encryption key, or null if the device does not support SecureStore
  */

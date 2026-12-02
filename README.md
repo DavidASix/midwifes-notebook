@@ -45,7 +45,6 @@ The other downside to not having network connectivity is it severely limits the 
 #### Data on Device
 In Ontario Canada, law requires any personal health information held by healthcare works be secured by industry standard methods. To assist with that I've implemented multiple security options. Users can choose between
 * Biometric Security
-* 4 Digit Pin
 * No security
 
 After completing the on-boarding tutorial users are greeted by a request to set up a security option, with a recommendation for biometric security. If the user selects no security they are given a message explaining the importance of device level security. I opted not to remove the "no security" option as I did not want to restrict a users choice.

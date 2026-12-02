@@ -85,11 +85,11 @@ export function LockSelectionScreen({
                 !biometricAvailable && styles.optionTextDisabled,
               ]}
             >
-              Biometric / PIN
+              Biometric lock
             </Text>
             <Text style={styles.optionDescription}>
               {biometricAvailable
-                ? "Require Face ID, fingerprint, or PIN to open the app."
+                ? "Use Face ID or your fingerprint to open the app."
                 : "Not available on this device."}
             </Text>
           </Pressable>
