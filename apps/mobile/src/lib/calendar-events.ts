@@ -9,7 +9,7 @@ import {
 } from "@/db/schema";
 import type { CalendarCareScope } from "./calendar-care-scope";
 import { getClientFullName } from "./client-detail";
-import { isPregnancyOpen, summaryPregnancy } from "./client-pregnancies";
+import { isCurrentPregnancy, summaryPregnancy } from "./client-pregnancies";
 import { getEventDateLabel } from "./pregnancy-record";
 
 export type CalendarQuery = {
@@ -76,7 +76,7 @@ function pregnancyEventDetails(
       label: getEventDateLabel(pregnancy.outcome),
     };
   }
-  if (pregnancy.estimatedDeliveryDate && isPregnancyOpen(pregnancy)) {
+  if (isCurrentPregnancy(pregnancy)) {
     return {
       date: pregnancy.estimatedDeliveryDate,
       kind: "estimate",

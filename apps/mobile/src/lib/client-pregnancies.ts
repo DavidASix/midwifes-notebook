@@ -66,11 +66,22 @@ export function summaryPregnancy<
     })[0];
 }
 
+type PregnancyStatusFields = Pick<
+  PregnancyRecord,
+  "estimatedDeliveryDate" | "actualDeliveryDate" | "eventDate" | "outcome"
+>;
+
+/** Checks whether the selected summary pregnancy is open and has a due date. */
+export function isCurrentPregnancy(
+  record: PregnancyStatusFields | undefined,
+): record is PregnancyStatusFields & { estimatedDeliveryDate: string } {
+  return Boolean(record?.estimatedDeliveryDate && isPregnancyOpen(record));
+}
+
 /** A documented pregnancy needs an estimate to identify it as current on its card. */
 export function currentPregnancy(records: readonly PregnancyRecord[]) {
   const record = summaryPregnancy(records);
-  if (record && isPregnancyOpen(record) && record.estimatedDeliveryDate)
-    return record;
+  if (isCurrentPregnancy(record)) return record;
 }
 
 /** Derives existing client displays from non-archived pregnancies without storing duplicate clinical values. */
