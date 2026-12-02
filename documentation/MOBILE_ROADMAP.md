@@ -4,7 +4,7 @@ See the [product specification](MOBILE_APP.md) for screen behavior.
 
 ## Feature work and open decisions
 
-- Persist theme choice. Decide on system appearance, accessible accent choices, and how optional mailing-list enrollment works offline. Allow onboarding review without resetting security preferences.
+- Persist theme choice. Decide on system appearance, accessible accent choices, and how optional mailing-list enrollment works offline.
 - Decide whether to offer archive restoration, guided delivery entry or a reminder for baby details. Multiple births require a change to the one-baby-per-pregnancy model.
 
 ## Before release

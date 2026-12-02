@@ -5,14 +5,20 @@ import * as SecureStore from "expo-secure-store";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { LockType } from "@/lib/async-storage";
-import { getOrCreateDbKey, setAuthPreference } from "@/lib/locking";
+import {
+  getAuthPreference,
+  getOrCreateDbKey,
+  setAuthPreference,
+} from "@/lib/locking";
 import { makeStyles } from "@/lib/make-styles";
 import { useTheme } from "@/lib/theme-context";
 import { fontFamilies, fontSize, radius } from "@/lib/themes";
 
 export function LockSelectionScreen({
   onContinue,
+  reviewing = false,
 }: {
+  reviewing?: boolean;
   onContinue: () => Promise<void>;
 }) {
   const styles = useStyles();
@@ -25,6 +31,7 @@ export function LockSelectionScreen({
 
   useEffect(() => {
     const checkBiometricAvailability = async () => {
+      if (reviewing) setSelectedPreference(await getAuthPreference());
       const storeAvailable = await SecureStore.isAvailableAsync();
       setBiometricAvailable(
         storeAvailable && SecureStore.canUseBiometricAuthentication(),
@@ -35,7 +42,7 @@ export function LockSelectionScreen({
       console.error("Failed to check biometric availability:", error);
       setBiometricAvailable(false);
     });
-  }, []);
+  }, [reviewing]);
 
   const completeLockSelection = async () => {
     if (!selectedPreference) return;
@@ -58,7 +65,9 @@ export function LockSelectionScreen({
         <View style={styles.header}>
           <Text style={styles.title}>Secure your data</Text>
           <Text style={styles.subtitle}>
-            Choose how you want to protect access to this app.
+            {reviewing
+              ? "You can change your app lock in Settings."
+              : "Choose how you want to protect access to this app."}
           </Text>
         </View>
 
@@ -67,25 +76,30 @@ export function LockSelectionScreen({
             accessibilityRole="radio"
             accessibilityState={{
               checked: selectedPreference === LockType.Secure,
-              disabled: !biometricAvailable,
+              disabled: reviewing || !biometricAvailable,
             }}
-            disabled={!biometricAvailable || loading}
+            disabled={reviewing || !biometricAvailable || loading}
             onPress={() => setSelectedPreference(LockType.Secure)}
             style={[
               styles.option,
-              selectedPreference === LockType.Secure && {
-                borderColor: theme.primary,
-              },
-              !biometricAvailable && styles.optionDisabled,
+              !reviewing &&
+                selectedPreference === LockType.Secure && {
+                  borderColor: theme.primary,
+                },
+              !reviewing && !biometricAvailable && styles.optionDisabled,
+              reviewing && styles.reviewOption,
             ]}
           >
             <Text
               style={[
                 styles.optionTitle,
-                !biometricAvailable && styles.optionTextDisabled,
+                (reviewing || !biometricAvailable) && styles.optionTextDisabled,
               ]}
             >
               Biometric lock
+              {reviewing &&
+                selectedPreference === LockType.Secure &&
+                " (current)"}
             </Text>
             <Text style={styles.optionDescription}>
               {biometricAvailable
@@ -98,17 +112,30 @@ export function LockSelectionScreen({
             accessibilityRole="radio"
             accessibilityState={{
               checked: selectedPreference === LockType.Unsecure,
+              disabled: reviewing || loading,
             }}
-            disabled={loading}
+            disabled={reviewing || loading}
             onPress={() => setSelectedPreference(LockType.Unsecure)}
             style={[
               styles.option,
-              selectedPreference === LockType.Unsecure && {
-                borderColor: theme.primary,
-              },
+              !reviewing &&
+                selectedPreference === LockType.Unsecure && {
+                  borderColor: theme.primary,
+                },
+              reviewing && styles.reviewOption,
             ]}
           >
-            <Text style={styles.optionTitle}>No lock</Text>
+            <Text
+              style={[
+                styles.optionTitle,
+                reviewing && styles.optionTextDisabled,
+              ]}
+            >
+              No lock
+              {reviewing &&
+                selectedPreference === LockType.Unsecure &&
+                " (current)"}
+            </Text>
             <Text style={styles.optionDescription}>
               Open the app without authentication.
             </Text>
@@ -117,9 +144,9 @@ export function LockSelectionScreen({
       </View>
 
       <Button
-        title={loading ? "Setting up…" : "Get Started"}
-        onPress={completeLockSelection}
-        disabled={!selectedPreference || loading}
+        title={reviewing ? "Done" : loading ? "Setting up…" : "Get Started"}
+        onPress={reviewing ? onContinue : completeLockSelection}
+        disabled={!reviewing && (!selectedPreference || loading)}
       />
     </View>
   );
@@ -163,6 +190,10 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.border,
     borderRadius: radius["2xl"],
     backgroundColor: theme.card,
+  },
+  reviewOption: {
+    backgroundColor: theme.muted,
+    borderWidth: 0,
   },
   optionDisabled: {
     opacity: 0.45,

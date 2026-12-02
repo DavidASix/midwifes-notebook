@@ -1,12 +1,17 @@
 import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { stackHeaderOptions } from "@/components/ui/PageHeader";
 import { Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
 import { useEffect, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
 
-import { ArrowUpRight, LockKeyhole, Mail } from "lucide-react-native";
+import {
+  ArrowUpRight,
+  ChevronRight,
+  LockKeyhole,
+  Mail,
+} from "lucide-react-native";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { Button } from "@/components/ui/Button";
@@ -150,6 +155,20 @@ export default function SettingsScreen() {
         <Text accessibilityRole="header" style={styles.sectionHeader}>
           Help &amp; about
         </Text>
+        <Button
+          variant="ghost"
+          size="bare"
+          accessibilityLabel="Review onboarding"
+          style={styles.linkButton}
+          onPress={() =>
+            router.push({ pathname: "/onboarding", params: { mode: "review" } })
+          }
+        >
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Review onboarding</Text>
+            <ChevronRight color={theme.primary} size={18} strokeWidth={1.75} />
+          </View>
+        </Button>
         {supportLinks.map((link) => (
           <Button
             key={link.url}

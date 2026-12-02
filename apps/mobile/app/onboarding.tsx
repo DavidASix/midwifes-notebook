@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Redirect, router } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type NativeScrollEvent,
@@ -29,6 +29,8 @@ export default function OnboardingScreen() {
   const [onboardingComplete, setOnboardingComplete] = useState<
     boolean | undefined
   >(undefined);
+  const { mode } = useLocalSearchParams();
+  const reviewing = onboardingComplete === true && mode === "review";
   const [currentStep, setCurrentStep] = useState(0);
   const scrollRef = useRef<ScrollView>(null);
   const { width } = useWindowDimensions();
@@ -64,12 +66,17 @@ export default function OnboardingScreen() {
   }, [currentStep, goToStep]);
 
   const completeOnboarding = useCallback(async () => {
+    if (reviewing) {
+      if (router.canGoBack()) router.back();
+      else router.replace("/lock");
+      return;
+    }
     await AsyncStorage.setItem(
       AsyncStorageKey.OnboardingStatus,
       OnboardingStatus.Complete,
     );
     router.replace("lock");
-  }, []);
+  }, [reviewing]);
 
   /**
    * Ordered onboarding registry. To add a screen, create its component beside
@@ -86,7 +93,12 @@ export default function OnboardingScreen() {
     },
     {
       key: "lock-selection",
-      content: <LockSelectionScreen onContinue={completeOnboarding} />,
+      content: (
+        <LockSelectionScreen
+          reviewing={reviewing}
+          onContinue={completeOnboarding}
+        />
+      ),
     },
   ];
 
@@ -95,7 +107,7 @@ export default function OnboardingScreen() {
   };
 
   if (onboardingComplete === undefined) return null;
-  if (onboardingComplete) return <Redirect href="/lock" />;
+  if (onboardingComplete && !reviewing) return <Redirect href="/lock" />;
 
   return (
     <View style={styles.container}>
