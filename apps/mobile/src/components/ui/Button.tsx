@@ -22,7 +22,6 @@ type ButtonProps = {
   accessibilityLabel?: string;
   accessibilityRole?: AccessibilityRole;
   accessibilityState?: AccessibilityState;
-  hitSlop?: number;
   testID?: string;
 };
 
@@ -38,7 +37,6 @@ export function Button({
   accessibilityLabel,
   accessibilityRole = "button",
   accessibilityState,
-  hitSlop,
   testID,
 }: ButtonProps) {
   const styles = useStyles();
@@ -50,7 +48,6 @@ export function Button({
       accessibilityState={{ ...accessibilityState, disabled }}
       onPress={onPress}
       disabled={disabled}
-      hitSlop={hitSlop}
       testID={testID}
       style={({ pressed }) => [
         styles.base,
