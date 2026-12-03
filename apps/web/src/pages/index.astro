@@ -161,8 +161,14 @@ const faqs = [
           Coming in {site.releaseWindow}
         </p>
         <div class="flex flex-wrap justify-center gap-3">
-          <StoreButton store="apple" />
-          <StoreButton store="google" />
+          <StoreButton
+            store="apple"
+            href={import.meta.env.PUBLIC_APP_STORE_URL}
+          />
+          <StoreButton
+            store="google"
+            href={import.meta.env.PUBLIC_GOOGLE_PLAY_URL}
+          />
         </div>
       </div>
     </section>
