@@ -1,0 +1,30 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { site } from "../lib/site";
+
+interface Props {
+  heading: string;
+  description: string;
+}
+const { heading, description } = Astro.props;
+---
+
+<BaseLayout title={`${heading} | ${site.name}`} description={description}>
+  <article class="mx-auto max-w-2xl space-y-7 px-6 py-16 leading-relaxed">
+    <h1 class="font-heading text-5xl text-primary">{heading}</h1>
+    <slot />
+  </article>
+</BaseLayout>
+
+<style>
+  article :global(h2) {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    color: var(--primary);
+  }
+  article :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import HelpLayout from "../layouts/HelpLayout.astro";
+import { site } from "../lib/site";
+---
+
+<HelpLayout
+  heading="Privacy policy"
+  description="How Midwife’s Notebook handles notebook records, support messages and website visits."
+>
+  <section>
+    <h2>Your notebook</h2><p>
+      Midwife’s Notebook stores the client and partner details, pregnancy
+      histories and care notes you enter in an encrypted database on your
+      device. The calendar, dating tools and practice statistics run locally.
+      The app works offline, requires no account and does not send notebook
+      records to the developer.
+    </p>
+  </section>
+  <section>
+    <h2>Device authentication</h2><p>
+      Your device’s secure storage holds the database key. If you turn on app
+      lock, your device handles authentication. The app does not receive your
+      fingerprint or face data.
+    </p>
+  </section>
+  <section>
+    <h2>Keeping and removing records</h2><p>
+      Archiving a record hides it in the app and keeps it in the local database.
+      To remove the entire local notebook, clear the app’s storage on Android or
+      delete the app on iOS. Copies in device backups are managed through your
+      device’s backup settings.
+    </p>
+  </section>
+  <section>
+    <h2>Email and website visits</h2><p>
+      If you email support, the developer receives your address and the contents
+      of your message to respond. Please omit client information. The product
+      website uses Plausible for visit statistics and loads fonts from Google
+      Fonts. If you join the website waitlist, your email address is sent to
+      Loops to deliver product updates.
+    </p>
+  </section>
+  <section>
+    <h2>Privacy questions</h2><p>
+      For questions about this policy or to request removal of your support
+      correspondence or waitlist address, contact <a
+        href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a
+      >.
+    </p>
+  </section>
+</HelpLayout>

@@ -1,0 +1,31 @@
+---
+import HelpLayout from "../layouts/HelpLayout.astro";
+import { site } from "../lib/site";
+---
+
+<HelpLayout
+  heading="Support"
+  description="Get help with Midwife’s Notebook or report a problem with the app."
+>
+  <p>
+    For help using Midwife’s Notebook, email <a
+      href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a
+    >. You can also open an email draft from <strong
+      >Statistics → Settings → Contact &amp; report a bug</strong
+    >.
+  </p>
+  <section>
+    <h2>Report a problem</h2><p>
+      Include your phone model, operating system version, the screen you were
+      using, and what happened. Please leave client names, care records and
+      identifying screenshots out of your message.
+    </p>
+  </section>
+  <section>
+    <h2>Access to your notebook</h2><p>
+      Your notebook is stored on your device. Support cannot retrieve a lost
+      database or unlock it for you. If you are having trouble opening the app,
+      keep it installed while you contact support.
+    </p>
+  </section>
+</HelpLayout>

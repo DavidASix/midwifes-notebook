@@ -1,4 +1,5 @@
 export const site = {
+  supportEmail: "developer@midwifesnotebook.com",
   releaseWindow: "early 2027",
   url: "https://www.midwifesnotebook.com",
   name: "Midwife's Notebook",

@@ -35,6 +35,16 @@ const supportLinks = [
     fallback: supportEmail,
   },
   {
+    label: "Support",
+    url: "https://www.midwifesnotebook.com/support/",
+    icon: ArrowUpRight,
+  },
+  {
+    label: "Privacy policy",
+    url: "https://www.midwifesnotebook.com/privacy/",
+    icon: ArrowUpRight,
+  },
+  {
     label: "Midwife’s Notebook website",
     url: "https://www.midwifesnotebook.com",
     icon: ArrowUpRight,
