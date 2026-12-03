@@ -7,7 +7,8 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.midwifesnotebook",
+      "supportsTablet": false
     },
     "android": {
       "softwareKeyboardLayoutMode": "pan",
