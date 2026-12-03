@@ -25,7 +25,7 @@ Preserve the selected detail tab after creating, editing or archiving a record. 
 
 ## Settings
 
-Settings groups preferences under Appearance, Security and Help & about. Appearance shows the current Light or Dark selection. Security explains device authentication availability. When app lock is enabled, a Lock now button with a padlock icon appears at the bottom of Settings. In Help & about, **Review onboarding** replays all three pages and shows the saved lock choice. Tap **Done** to return to Settings. This section also opens a support email draft, the product website and the developer website. Planned options include persistent appearance, accent color and mailing-list email.
+Settings groups preferences under Appearance, Security and Help & about. Appearance shows the current Light or Dark selection. Security explains device authentication availability. When app lock is enabled, a Lock now button with a padlock icon appears at the bottom of Settings. In Help & about, **Review onboarding** replays all three pages and shows the saved lock choice. Tap **Done** to return to Settings. This section also opens a support email draft, the support page, privacy policy, product website and developer website. Planned options include persistent appearance, accent color and mailing-list email.
 
 ## Tools
 

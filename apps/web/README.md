@@ -31,3 +31,8 @@ import { trpc } from "../lib/trpc";
 ```
 
 The `AppRouter` type comes from `@midwifes-notebook/server/router` and is wired up inside `trpc.ts` — pages don't need to import it directly.
+
+## Store links
+
+Set `PUBLIC_GOOGLE_PLAY_URL` and `PUBLIC_APP_STORE_URL` independently at build time when each listing goes live.
+The landing page keeps the corresponding button disabled until its URL is supplied.
