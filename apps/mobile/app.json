@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "Midwife’s Notebook",
+    "slug": "midwifes-notebook",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,15 +23,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.davidasix.midwifesnotebook"
+      "package": "com.midwifesnotebook"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "1b272342-e26d-4d4a-aad3-422d626b1db7"
-      }
     },
     "owner": "davidasix",
     "plugins": [
@@ -39,6 +34,13 @@
       "expo-font",
       "expo-secure-store",
       "@react-native-community/datetimepicker"
-    ]
+    ],
+    "scheme": "midwifesnotebook",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7ba70308-fb7b-4e3c-89ef-697387358d6e"
+      }
+    }
   }
 }
